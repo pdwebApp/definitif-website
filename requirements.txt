@@ -22,5 +22,9 @@ playwright==1.54.0
 
 matplotlib==3.10.3
 pillow==11.2.1
-reportlab==4.2.2
 squarify==0.4.4
+
+streamlit
+pdfplumber
+pypdf
+python-dotenv

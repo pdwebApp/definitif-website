@@ -711,7 +711,7 @@ def generate_txn_id(df):
     df["txn_id"] = (
         df["folio_no"].astype(str) + "-" +
         df["trxnno"].astype(str) + "-" +
-        df["purprice"].astype(str)
+        df["purprice"].map("{:.4f}".format)
     )
 
     return df
