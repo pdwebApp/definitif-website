@@ -698,9 +698,7 @@ def consolidate_transactions(df):
         "rev_remark": "first",
     })
 
-
     print(f"🔁 Consolidated transactions: {len(final_df)} rows")
-
 
     return final_df
 
