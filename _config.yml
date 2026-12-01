@@ -1,0 +1,8 @@
+exclude:
+  - Y
+  - scripts
+  - .github
+  - .venv
+  - _site
+  - Gemfile
+  - Gemfile.lock
