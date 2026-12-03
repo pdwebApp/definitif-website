@@ -239,7 +239,7 @@ def resolve_trxnno_and_txn_id(
         trxnno = f"CAS{digest_int % 10**10:010d}"
 
     price_rounded = round(purprice, 4)
-    txn_id = f"{str(folio_no).strip()}-{trxnno}-{price_rounded}"
+    txn_id = f"{str(folio_no).strip()}-{trxnno}-{price_rounded:.4f}"
     return trxnno, txn_id
 
 
