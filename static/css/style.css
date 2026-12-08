@@ -361,7 +361,7 @@ header.scrolled {
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 30px;   /* was 20px */
+  padding: 15px;   /* was 20px */
   transition: background 0.4s ease;
 }
 
@@ -470,7 +470,7 @@ header.scrolled {
 /* ============================= */
 
 .ssp-section {
-  padding: 50px 20px;
+  padding:1.2em 0 1.2em 0;
   background: linear-gradient(180deg, #f6f8fc, #eef2f8);
 }
 
@@ -493,15 +493,13 @@ header.scrolled {
 .ssp-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 30px;
+  gap: 20px;
 }
 
 .ssp-card {
   background: rgba(255, 255, 255, 0.893);
-  padding: 25px;
   border-radius: 14px;
   border-top: 4px solid var(--card-border-top);
- 
   transition: all 0.35s ease;
   position: relative;
 }
@@ -1243,6 +1241,14 @@ footer {
 }
 
 @media (max-width: 768px) {
+  .ssp-card {
+    margin-left: 5px;
+    margin-right: 5px;
+  }
+
+}
+
+@media (max-width: 768px) {
 
   .banner-home,
   .banner-products,
@@ -1265,10 +1271,17 @@ footer {
       padding-bottom: 40px
   }
 
+  .banner-subtext + h2 {
+    font-size: 1.1rem;
+    padding: 8px;
+  }
+
   .landing-grid {
     display: flex;
     overflow-x: auto;
-    gap: 20px;
+    margin-left: 24px;
+    margin-right: 24px;
+    gap: 24px;
     padding: 40px 20px;
     scroll-snap-type: x mandatory;
     -webkit-overflow-scrolling: touch; /* smooth iOS scroll */
