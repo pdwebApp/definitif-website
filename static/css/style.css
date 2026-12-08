@@ -498,10 +498,11 @@ header.scrolled {
 
 .ssp-card {
   background: rgba(255, 255, 255, 0.893);
-  border-radius: 14px;
+  padding: 30px;
   border-top: 4px solid var(--card-border-top);
   transition: all 0.35s ease;
   position: relative;
+  border-radius: 14px;
 }
 
 .ssp-card:hover {
@@ -1563,12 +1564,6 @@ footer {
 
 .ssp-card {
   background: rgba(57, 57, 57, 0.502);
-  padding: 40px;
-  border-radius: 14px;
-  border-top: 4px solid var(--card-border-top);
-
-  transition: all 0.35s ease;
-  position: relative;
 }
 
 .ssp-card h3 {
