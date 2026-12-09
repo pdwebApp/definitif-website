@@ -89,9 +89,11 @@ def fetch_amfi_data(date_list):
             .drop(['Plan','Option'], axis=1)
 
 
+        name_col = 'Scheme Name' if 'Scheme Name' in temp_df.columns else 'NAV Name'
+
         temp_df = temp_df.rename(columns={
             'Scheme Code': 'amfi_code',
-            'NAV Name': 'fund_name',
+            name_col: 'fund_name',
             'ISIN Div Payout/ISIN Growth': 'isin',
             'Net Asset Value': 'nav',
             'Date': 'nav_date'
