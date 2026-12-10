@@ -248,10 +248,10 @@ def fetch_reference_lookups(supabase: Client) -> Tuple[Dict[str, Dict], Dict[str
     prodcode_to_isin: Dict[str, str] = {}
     fund_catalog: List[Dict] = []
 
-    # 1. Primary prodcode -> isin lookup from cams_prodcode_isin_mapper
-    cams_mapper_df = fetch_all_rows(supabase, "cams_prodcode_isin_mapper")
-    if not cams_mapper_df.empty and {"prodcode", "isin"}.issubset(cams_mapper_df.columns):
-        for _, row in cams_mapper_df.dropna(subset=["prodcode", "isin"]).iterrows():
+    # 1. Primary prodcode -> isin lookup from prodcode_isin_mapper
+    prodcode_mapper_df = fetch_all_rows(supabase, "prodcode_isin_mapper")
+    if not prodcode_mapper_df.empty and {"prodcode", "isin"}.issubset(prodcode_mapper_df.columns):
+        for _, row in prodcode_mapper_df.dropna(subset=["prodcode", "isin"]).iterrows():
             pcode = str(row["prodcode"]).strip().upper()
             isin_key = str(row["isin"]).strip().upper()
             if pcode and isin_key and pcode not in prodcode_to_isin:
@@ -735,14 +735,19 @@ def clean_manager_names(x: Any) -> List[str]:
 def refresh_isin_mapper(supabase: Client) -> Dict[str, Any]:
     rtaTXN = fetch_all_rows(supabase, "rta_transactions")
     if rtaTXN.empty or "isin" not in rtaTXN.columns:
-        return {"mapper_rows_updated": 0, "missing_in_fund_details": []}
+        return {"mapper_rows_updated": 0, "missing_in_fund_details": [], "missing_prodcode": []}
 
     fundDetails = fetch_all_rows(supabase, "fund_details")
 
     mapData = rtaTXN[["prodcode", "isin"]].dropna(subset=["isin"]).copy()
     mapData["isin"] = mapData["isin"].astype(str).str.strip()
     mapData = mapData[mapData["isin"] != ""]
-    mapData = mapData.drop_duplicates(["prodcode", "isin"], keep="first")
+
+    # Rows with a null prodcode cannot go into the mapper; report their ISINs
+    has_code = mapData["prodcode"].notna()
+    isins_with_code = set(mapData.loc[has_code, "isin"])
+    missing_prodcode = sorted(set(mapData["isin"]) - isins_with_code)
+    mapData = mapData[has_code].drop_duplicates(["prodcode", "isin"], keep="first")
 
     if fundDetails.empty:
         df = mapData.copy()
@@ -759,32 +764,39 @@ def refresh_isin_mapper(supabase: Client) -> Dict[str, Any]:
 
     if "manager_name" in df.columns:
         df["manager_name"] = df["manager_name"].apply(clean_manager_names)
-
     if "purchase_mode" in df.columns:
-        df["purchase_mode"] = df["purchase_mode"].replace({
-            "Direct Mode": "Direct",
-            "Distributor Mode": "Regular",
-        })
-
+        df["purchase_mode"] = df["purchase_mode"].replace(
+            {"Direct Mode": "Direct", "Distributor Mode": "Regular"})
     if "option" in df.columns:
-        df["option"] = df["option"].replace({
-            "Acc": "Growth",
-            "Inc": "IDCW",
-        })
+        df["option"] = df["option"].replace({"Acc": "Growth", "Inc": "IDCW"})
 
     df = df.replace({np.nan: None})
     records = df.to_dict(orient="records")
 
+    if not records:  # never wipe the mapper when there is nothing to put back
+        return {"mapper_rows_updated": 0, "missing_in_fund_details": missing_isins,
+                "missing_prodcode": missing_prodcode}
+
+    backup_df = fetch_all_rows(supabase, "isin_mapper")
+    backup = backup_df.replace({np.nan: None}).to_dict(orient="records") if not backup_df.empty else []
+
     supabase.table("isin_mapper").delete().neq("isin", "").execute()
 
     chunk_size = 200
-    for i in range(0, len(records), chunk_size):
-        batch = records[i : i + chunk_size]
-        supabase.table("isin_mapper").insert(batch).execute()
+    try:
+        for i in range(0, len(records), chunk_size):
+            supabase.table("isin_mapper").insert(records[i:i + chunk_size]).execute()
+    except Exception:
+        # restore previous contents so a failed refresh never leaves the table empty
+        supabase.table("isin_mapper").delete().neq("isin", "").execute()
+        for i in range(0, len(backup), chunk_size):
+            supabase.table("isin_mapper").insert(backup[i:i + chunk_size]).execute()
+        raise
 
     return {
         "mapper_rows_updated": len(records),
         "missing_in_fund_details": missing_isins,
+        "missing_prodcode": missing_prodcode,
     }
 
 

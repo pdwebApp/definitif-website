@@ -40,6 +40,7 @@ body{visibility:hidden}
     <button class="tab active" data-admin="overview">Overview</button>
     <button class="tab" data-admin="clients">Investor Details</button>
     <button class="tab" data-admin="cas">CAS Upload</button>
+    <button class="tab" data-admin="manualrta">Manual Upload</button>
 </div>
 <!-- USER TABS -->
 <div class="tabs" id="userTabs">
@@ -58,8 +59,8 @@ body{visibility:hidden}
         <div class="cas-upload-header">
             <h3>CAS Statement Importer</h3>
             <p class="cas-upload-subtitle">
-                Upload a CAMS / KFintech Consolidated Account Statement (PDF).<br>
-                Duplicate transactions are skipped automatically and ISIN Mapper is refreshed after upload.
+                Upload your CAMS or KFintech Consolidated Account Statement (PDF).<br>
+                Duplicate transactions are skipped, and the ISIN Mapper refreshes automatically after upload.
             </p>
         </div>
 
@@ -86,7 +87,7 @@ body{visibility:hidden}
             </div>
 
             <button type="submit" id="parseBtn" class="btn primary">
-                1. Parse & Preview
+                1. Parse, Validate & Preview
             </button>
         </form>
 
@@ -127,6 +128,64 @@ body{visibility:hidden}
                     <tbody id="casPreviewBody"></tbody>
                 </table>
             </div>
+        </div>
+    </div>
+</div>
+
+<div class="tab-panel" id="admin-manualrta" style="display:none">
+    <div class="card cas-upload-card">
+        <div class="cas-upload-header">
+            <h3>Manual Transaction Importer</h3>
+            <p class="cas-upload-subtitle">
+                Use the standard Excel template below to upload your transaction data.<br>
+                Auto-generates transaction numbers, skips duplicates, and refreshes the ISIN Mapper upon upload.
+            </p>
+            <button type="button" id="rtaTemplateBtn" class="btn">Download Template</button>
+        </div>
+
+        <form id="rtaForm" class="cas-upload-form" onsubmit="return false;">
+            <div class="cas-upload-field">
+                <label for="rta_file">Transaction File (.xlsx)</label>
+                <input type="file" id="rta_file" name="file"
+                       accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+            </div>
+            <button type="button" id="rtaPreviewBtn" class="btn primary">1. Validate & Preview</button>
+        </form>
+
+        <div id="rtaAlertBox" class="cas-alert d-none" role="alert"></div>
+
+        <div id="rtaPreviewSection" class="cas-preview-section d-none">
+            <div class="cas-preview-header">
+                <div>
+                    <span id="rtaPreviewSummary" class="cas-preview-summary"></span>
+                </div>
+                <button type="button" id="rtaCommitBtn" class="btn primary">2. Upload New Records & Refresh ISIN Mapper</button>
+            </div>
+
+            <div class="table-scroll cas-preview-scroll">
+              <table class="freeze-table cas-preview-table">
+                  <thead>
+                      <tr>
+                          <th>status</th>
+                          <th>txn_id</th>
+                          <th>traddate</th>
+                          <th>pan</th>
+                          <th>folio_no</th>
+                          <th>isin</th>
+                          <th>prodcode</th>
+                          <th>fund_name</th>
+                          <th>transaction_type</th>
+                          <th>txn_code</th>
+                          <th>trxnno</th>
+                          <th>trxnstat</th>
+                          <th class="text-end">purprice</th>
+                          <th class="text-end">units</th>
+                          <th class="text-end">amount</th>
+                      </tr>
+                  </thead>
+                  <tbody id="rtaPreviewBody"></tbody>
+              </table>
+          </div>
         </div>
     </div>
 </div>
@@ -2249,6 +2308,7 @@ async function loadAdminDashboard(){
   document.getElementById("admin-overview").style.display = "block";
   document.getElementById("admin-clients").style.display = "none";
   document.getElementById("admin-cas").style.display = "none";
+  document.getElementById("admin-manualrta").style.display = "none";
 
   document.getElementById("admin-overview").innerHTML = `
     <div class="admin-loading-state">
@@ -2910,16 +2970,7 @@ async function openAdminClient(login) {
 }
 
 function openAdminCas() {
-  document.querySelectorAll("#adminTabs .tab").forEach(tab => {
-    tab.classList.remove("active");
-  });
-
-  const casButton = document.querySelector('#adminTabs .tab[data-admin="cas"]');
-  if (casButton) casButton.classList.add("active");
-
-  document.getElementById("admin-overview").style.display = "none";
-  document.getElementById("admin-clients").style.display = "none";
-  document.getElementById("admin-cas").style.display = "block";
+  showAdminPanel("cas");
 }
 
 function logout(){
@@ -4778,7 +4829,6 @@ window.onload = () => {
 };
 </script>
 
-
 <script>
 document.addEventListener("DOMContentLoaded", function(){
 
@@ -4870,6 +4920,7 @@ function openAdminOverview() {
 
   document.getElementById("admin-clients").style.display = "none";
   document.getElementById("admin-cas").style.display = "none";
+  document.getElementById("admin-manualrta").style.display = "none";
   document.getElementById("admin-overview").style.display = "block";
 }
 
@@ -4887,6 +4938,7 @@ function openAdminClients() {
 
   document.getElementById("admin-overview").style.display = "none";
   document.getElementById("admin-cas").style.display = "none";
+  document.getElementById("admin-manualrta").style.display = "none";
   document.getElementById("admin-clients").style.display = "block";
 }
 
@@ -4905,6 +4957,24 @@ function openAdminCas() {
   document.getElementById("admin-overview").style.display = "none";
   document.getElementById("admin-clients").style.display = "none";
   document.getElementById("admin-cas").style.display = "block";
+  document.getElementById("admin-manualrta").style.display = "none";
+}
+
+const ADMIN_PANELS = ["overview", "clients", "cas", "manualrta"];
+
+function showAdminPanel(name) {
+  document.querySelectorAll("#adminTabs .tab").forEach(t => t.classList.remove("active"));
+  const btn = document.querySelector(`#adminTabs .tab[data-admin="${name}"]`);
+  if (btn) btn.classList.add("active");
+
+  ADMIN_PANELS.forEach(p => {
+    const el = document.getElementById(`admin-${p}`);
+    if (el) el.style.display = (p === name) ? "block" : "none";
+  });
+}
+
+function openAdminManualRta() {
+  showAdminPanel("manualrta");
 }
 
 document.querySelector('#adminTabs .tab[data-admin="overview"]')
@@ -4915,6 +4985,9 @@ document.querySelector('#adminTabs .tab[data-admin="clients"]')
 
 document.querySelector('#adminTabs .tab[data-admin="cas"]')
   .addEventListener("click", openAdminCas);
+
+document.querySelector('#adminTabs .tab[data-admin="manualrta"]')
+  .addEventListener("click", openAdminManualRta);
 
 let casParsedRecords = [];
 const CAS_ISIN_RE = /^INF[A-Z0-9]{9}$/;
@@ -5118,5 +5191,229 @@ document.querySelector('#adminTabs .tab[data-admin="cas"]')
 
 </script>
 
+<script>
+  // ---------- Manual RTA Upload ----------
+  const RTA_BASE = "";  // set to "/admin" if the blueprint is registered with url_prefix="/admin"
+
+  function rtaAuthHeaders() {
+    return {};  // add auth headers here once the backend check is finalised
+  }
+
+  function rtaEsc(v) {
+    return String(v ?? "").replace(/[&<>"']/g, c =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function rtaAlert(message, type = "error") {
+    const box = document.getElementById("rtaAlertBox");
+    box.className = `cas-alert cas-alert-${type}`;
+    box.textContent = message;
+    box.classList.remove("d-none");
+  }
+
+  function rtaClearAlert() {
+    document.getElementById("rtaAlertBox").classList.add("d-none");
+  }
+
+  function rtaResetPreview() {
+    document.getElementById("rtaPreviewSection").classList.add("d-none");
+    document.getElementById("rtaPreviewBody").innerHTML = "";
+  }
+
+  function rtaGetFile() {
+    const f = document.getElementById("rta_file").files[0];
+    if (!f) { rtaAlert("Please choose an .xlsx file."); return null; }
+    if (!f.name.toLowerCase().endsWith(".xlsx")) {
+      rtaAlert("Only .xlsx files are allowed.");
+      return null;
+    }
+    if (f.size > 20 * 1024 * 1024) {
+      rtaAlert("File is too large (max 20 MB).");
+      return null;
+    }
+    return f;
+  }
+
+  function rtaShowError(err) {
+    const box = document.getElementById("rtaAlertBox");
+    const msg = (err && err.message) || "Something went wrong.";
+
+    if (err && err.status === 422) {
+      const moreMatch = msg.match(/\.\.\.\(\+(\d+) more\)\s*$/);
+      const more = moreMatch ? Number(moreMatch[1]) : 0;
+      const items = msg.replace(/\s*\.\.\.\(\+\d+ more\)\s*$/, "")
+                       .split(/;\s*/).filter(Boolean);
+
+      rtaAlert(`Validation failed: ${items.length + more} issue(s) found. Fix them in your Excel file and validate again.`);
+
+      const ul = document.createElement("ul");
+      ul.style.cssText = "margin:8px 0 0 18px;max-height:220px;overflow:auto;text-align:left";
+      items.forEach(t => {
+        const li = document.createElement("li");
+        li.textContent = t;
+        ul.appendChild(li);
+      });
+      if (more) {
+        const li = document.createElement("li");
+        li.textContent = `...and ${more} more`;
+        ul.appendChild(li);
+      }
+      box.appendChild(ul);
+    } else {
+      rtaAlert(msg);
+    }
+  }
+
+  async function rtaPost(path, file) {
+    const fd = new FormData();
+    fd.append("file", file);
+
+    let res;
+    try {
+      res = await fetch(RTA_BASE + path, {
+        method: "POST",
+        headers: rtaAuthHeaders(),
+        body: fd
+      });
+    } catch (e) {
+      throw new Error("Cannot reach the server. Check your connection and try again.");
+    }
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(data.error || `Request failed (${res.status})`);
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+
+  // Template download
+  document.getElementById("rtaTemplateBtn")?.addEventListener("click", async () => {
+    rtaClearAlert();
+    try {
+      const res = await fetch(RTA_BASE + "/rta-upload/template", { headers: rtaAuthHeaders() });
+      if (!res.ok) throw new Error(`Template download failed (${res.status})`);
+      const blob = await res.blob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "trData_template.xlsx";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(a.href);
+    } catch (e) {
+      rtaAlert(e.message);
+    }
+  });
+
+  // A new file invalidates the previous preview
+  document.getElementById("rta_file")?.addEventListener("change", () => {
+    rtaClearAlert();
+    rtaResetPreview();
+  });
+
+  // Step 1: validate + preview (no DB writes)
+  document.getElementById("rtaPreviewBtn")?.addEventListener("click", async () => {
+    rtaClearAlert();
+    rtaResetPreview();
+    const file = rtaGetFile();
+    if (!file) return;
+
+    const btn = document.getElementById("rtaPreviewBtn");
+    btn.disabled = true;
+    btn.textContent = "Validating...";
+    try {
+      const d = await rtaPost("/rta-upload/preview", file);   // validation errors land in catch
+
+      document.getElementById("rtaPreviewSummary").textContent =
+        `${d.parsed} rows validated | ${d.to_insert} new | ${d.duplicates_skipped} duplicates skipped` +
+        (d.no_prodcode_skipped ? ` | ${d.no_prodcode_skipped} skipped: no prodcode` : "");
+
+      const cell = v => rtaEsc(v);
+      document.getElementById("rtaPreviewBody").innerHTML = (d.rows || []).map(r => `
+        <tr style="${r.status === "Duplicate" ? "opacity:.55" : (r.status === "No prodcode" ? "background:#fff3cd" : "")}">
+          <td>${cell(r.status)}</td>
+          <td>${cell(r.txn_id)}</td>
+          <td>${cell(r.traddate)}</td>
+          <td>${cell(r.pan)}</td>
+          <td>${cell(r.folio_no)}</td>
+          <td>${cell(r.isin)}</td>
+          <td>${cell(r.prodcode)}</td>
+          <td>${cell(r.fund_name)}</td>
+          <td>${cell(r.transaction_type)}</td>
+          <td>${cell(r.txn_code)}</td>
+          <td>${cell(r.trxnno)}</td>
+          <td>${cell(r.trxnstat)}</td>
+          <td class="text-end">${cell(r.purprice)}</td>
+          <td class="text-end">${cell(r.units)}</td>
+          <td class="text-end">${cell(r.amount)}</td>
+        </tr>`).join("");
+
+      document.getElementById("rtaCommitBtn").disabled = d.to_insert === 0;
+      document.getElementById("rtaPreviewSection").classList.remove("d-none");
+
+      if (d.no_prodcode_skipped) {
+        rtaAlert(`${d.no_prodcode_skipped} row(s) will be skipped because no prodcode was found for ISIN(s): ` +
+                 `${d.no_prodcode_isins.join(", ")}. Add the prodcode in the sheet or in prodcode_isin_mapper / fund_details.rta_code, then preview again.`, "info");
+      } else if (d.to_insert === 0) {
+        rtaAlert("No new records to upload. All rows already exist.", "info");
+      }
+    } catch (err) {
+      rtaResetPreview();
+      rtaShowError(err);   // lists "Row 5: invalid ISIN; Row 9: invalid PAN" as bullets
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "1. Validate & Preview";
+    }
+  });
+
+  // Step 2: commit
+  document.getElementById("rtaCommitBtn")?.addEventListener("click", async () => {
+    rtaClearAlert();
+    const file = rtaGetFile();
+    if (!file) return;
+
+    const btn = document.getElementById("rtaCommitBtn");
+    btn.disabled = true;
+    btn.textContent = "Uploading...";
+    try {
+      const d = await rtaPost("/rta-upload/commit", file);
+
+      if (d.failed > 0) {
+        rtaAlert(`Inserted ${d.inserted}, failed ${d.failed}. ${(d.errors || []).join(" | ")}`);
+        return;   // keep the preview so the user can retry
+      }
+
+      let msg = `Done: ${d.inserted} inserted, ${d.duplicates_skipped} duplicates skipped`;
+      if (d.no_prodcode_skipped) msg += `, ${d.no_prodcode_skipped} skipped (no prodcode)`;
+      msg += ".";
+
+      const ms = d.isin_mapper_stats || {};
+      let type = "success";
+      if (ms.error) {
+        msg += ` ISIN mapper refresh failed: ${ms.error}`;
+        type = "error";
+      } else {
+        msg += ` ISIN mapper refreshed (${ms.mapper_rows_updated ?? 0} rows).`;
+        if ((ms.missing_in_fund_details || []).length) {
+          msg += ` Not in fund_details: ${ms.missing_in_fund_details.join(", ")}.`;
+        }
+        if ((ms.missing_prodcode || []).length) {
+          msg += ` No prodcode, left out of mapper: ${ms.missing_prodcode.join(", ")}.`;
+        }
+      }
+
+      document.getElementById("rtaForm").reset();
+      rtaResetPreview();
+      rtaAlert(msg, type);
+    } catch (err) {
+      rtaShowError(err);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "2. Upload New Records & Refresh ISIN Mapper";
+    }
+  });
+</script>
 </body>
 </html>

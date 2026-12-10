@@ -3168,7 +3168,22 @@ margin-top:30px;
   background: #26a88f;
 }
 
-#parseBtn {
+#rtaTemplateBtn {
+  margin-top:12px;
+  height: 42px;
+  padding: 0 22px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: #414b57;
+  color: var(--dark-text, #cbd5e1);
+}
+
+#parseBtn,
+#casUploadBtn,
+#rtaPreviewBtn,
+#rtaCommitBtn {
   height: 42px;
   padding: 0 22px;
   border-radius: 8px;
@@ -3389,6 +3404,13 @@ margin-top:30px;
 }
 
 @media (prefers-color-scheme: dark) {
+  
+  #rtaTemplateBtn {
+    background: #e1e1e1;
+    color: #242424;
+  }
+
+  
   .cas-upload-card {
     background: var(--dark-card-bg, #1f2934);
     border-color: var(--dark-border, rgba(255, 255, 255, 0.05));
@@ -3509,7 +3531,10 @@ margin-top:30px;
     white-space: normal;
   }
 
-  #parseBtn {
+#parseBtn,
+#casUploadBtn,
+#rtaPreviewBtn,
+#rtaCommitBtn {
     width: 100%;
   }
 }
@@ -3614,7 +3639,10 @@ margin-top:30px;
     font-size: 12px;
   }
 
-  #parseBtn {
+  #parseBtn,
+  #casUploadBtn,
+  #rtaPreviewBtn,
+  #rtaCommitBtn {
     width: 100%;
     height: 46px;
     font-size: 14px;
@@ -3708,7 +3736,9 @@ margin-top:30px;
   }
 
   #parseBtn,
-  #casUploadBtn {
+  #casUploadBtn,
+  #rtaPreviewBtn,
+  #rtaCommitBtn {
     height: 48px;
   }
 
