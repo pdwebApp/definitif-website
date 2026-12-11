@@ -738,7 +738,7 @@ def get_existing_txn_ids(txn_ids):
     return existing
 
 
-def process_rta_file(file_path, source, cams_isinMapper):
+def process_rta_file(file_path, source, prodcode_isinMapper):
     skip_prodcodes = [
         'B211G',
         'B231G',
@@ -799,7 +799,7 @@ def process_rta_file(file_path, source, cams_isinMapper):
 
 
         # Bringing the isins from cams_isin_prodcode_mapper
-        df = df.merge(cams_isinMapper, how='left', on='prodcode')
+        df = df.merge(prodcode_isinMapper, how='left', on='prodcode')
 
 
         # Cleaning up the reversed transactions whose units are negative
@@ -1310,16 +1310,16 @@ latest_hash = None
 print("📊 Loading CAMS ISIN mapper...")
 
 
-cams_isinMapper = fetch_all_rows(
+prodcode_isinMapper = fetch_all_rows(
     supabase,
-    "cams_prodcode_isin_mapper"
+    "prodcode_isin_mapper"
 )
 
-print(f"✅ ISIN mapper loaded: {len(cams_isinMapper)} rows")
+print(f"✅ ISIN mapper loaded: {len(prodcode_isinMapper)} rows")
 
 
-if "prodcode" in cams_isinMapper.columns:
-    cams_isinMapper["prodcode"] = cams_isinMapper["prodcode"].astype(str)
+if "prodcode" in prodcode_isinMapper.columns:
+    prodcode_isinMapper["prodcode"] = prodcode_isinMapper["prodcode"].astype(str)
 
 
 print("📊 Loading Manual ISIN mapper...")
@@ -1427,7 +1427,7 @@ try:
         df = process_rta_file(
             file_path,
             source,
-            cams_isinMapper
+            prodcode_isinMapper
         )
 
 
