@@ -39,6 +39,7 @@ body{visibility:hidden}
 <div id="adminTabs" class="tabs" style="display:none">
     <button class="tab active" data-admin="overview">Overview</button>
     <button class="tab" data-admin="clients">Investor Details</button>
+    <button class="tab" data-admin="createclients">Create Client</button>
     <button class="tab" data-admin="cas">CAS Upload</button>
     <button class="tab" data-admin="manualrta">Manual Upload</button>
 </div>
@@ -53,6 +54,118 @@ body{visibility:hidden}
 
 <div class="tab-panel" id="admin-overview" style="display:none"></div>
 <div class="tab-panel" id="admin-clients" style="display:none"></div>
+
+<div class="tab-panel" id="admin-createclients" style="display:none">
+    <div class="card cl-card">
+
+        <div class="cl-header">
+            <h3>Client Manager</h3>
+            <p class="cl-subtitle">
+                Add a new client, or search to edit / delete an existing one.<br>
+                PAN must be unique. Family clients can have several PANs separated by commas.
+            </p>
+        </div>
+
+        <!-- Search -->
+        <div class="cl-bar">
+            <div class="cl-field">
+                <label for="clSearchInput">Search Client</label>
+                <input type="text" id="clSearchInput" placeholder="Name, PAN, email, login ID, mobile..." autocomplete="off" />
+            </div>
+            <button type="button" id="clSearchBtn" class="btn primary cl-btn">Search</button>
+            <button type="button" id="clNewBtn" class="btn cl-btn cl-btn-secondary">+ New Client</button>
+        </div>
+
+        <div id="clSearchMeta" class="cl-meta d-none"></div>
+
+        <div id="clResultsSection" class="cl-results d-none">
+            <div class="table-scroll cl-table-scroll">
+                <table class="freeze-table cl-table">
+                    <thead>
+                        <tr>
+                            <th>id</th>
+                            <th>name</th>
+                            <th>family_name</th>
+                            <th>user_type</th>
+                            <th>pans</th>
+                            <th>email_connect</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="clResultsBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <hr class="cl-divider">
+        <h4 id="clModeLabel" class="cl-section-title">Add Client/Family</h4>
+
+        <div id="clAlertBox" class="cl-alert d-none" role="alert"></div>
+
+        <!-- Add / edit form -->
+        <form id="clForm" class="cl-form" onsubmit="return false;" autocomplete="off">
+            <div class="cl-grid">
+                <div class="cl-field">
+                    <label for="cl_name">Name *</label>
+                    <input type="text" id="cl_name" />
+                </div>
+                <div class="cl-field">
+                    <label for="cl_user_type">User type *</label>
+                    <select id="cl_user_type">
+                        <option value="">Select...</option>
+                        <option value="individual">Individual</option>
+                        <option value="firm">Firm</option>
+                        <option value="family">Family</option>
+                        <option value="dummy">Dummy</option>
+                    </select>
+                </div>
+                <div class="cl-field">
+                    <label for="cl_family_name">Family name <span id="clFamilyReq"></span></label>
+                    <input type="text" id="cl_family_name" />
+                </div>
+                <div class="cl-field">
+                    <label for="cl_pans">PAN(s) *</label>
+                    <input type="text" id="cl_pans" placeholder="ABCDE1234F  (family: comma separated)" />
+                </div>
+                <div class="cl-field">
+                    <label for="cl_email_connect">Email *</label>
+                    <input type="text" id="cl_email_connect" />
+                </div>
+                <div class="cl-field">
+                    <label for="cl_login_id">Login ID</label>
+                    <input type="text" id="cl_login_id" />
+                </div>
+                <div class="cl-field">
+                    <label for="cl_password">Password</label>
+                    <input type="password" id="cl_password" autocomplete="new-password" />
+                </div>
+                <div class="cl-field">
+                    <label for="cl_mfu_can">MFU CAN</label>
+                    <input type="text" id="cl_mfu_can" />
+                </div>
+                <div class="cl-field">
+                    <label for="cl_dob">Date of birth</label>
+                    <input type="date" id="cl_dob" />
+                </div>
+                <div class="cl-field">
+                    <label for="cl_mobile">Mobile</label>
+                    <input type="text" id="cl_mobile" />
+                </div>
+                <div class="cl-field">
+                    <label for="cl_arn">ARN</label>
+                    <input type="text" id="cl_arn" />
+                </div>
+            </div>
+
+            <div class="cl-actions">
+                <button type="button" id="clSaveBtn" class="btn primary cl-btn">Add Client</button>
+                <button type="button" id="clClearBtn" class="btn cl-btn cl-btn-secondary">Clear</button>
+                <button type="button" id="clDeleteBtn" class="btn cl-btn cl-btn-danger d-none">Delete Client</button>
+            </div>
+        </form>
+
+    </div>
+</div>
 
 <div class="tab-panel" id="admin-cas" style="display:none">
     <div class="card cas-upload-card">
@@ -4920,6 +5033,7 @@ function openAdminOverview() {
 
   document.getElementById("admin-clients").style.display = "none";
   document.getElementById("admin-cas").style.display = "none";
+  document.getElementById("admin-createclients").style.display = "none";
   document.getElementById("admin-manualrta").style.display = "none";
   document.getElementById("admin-overview").style.display = "block";
 }
@@ -4938,6 +5052,7 @@ function openAdminClients() {
 
   document.getElementById("admin-overview").style.display = "none";
   document.getElementById("admin-cas").style.display = "none";
+  document.getElementById("admin-createclients").style.display = "none";
   document.getElementById("admin-manualrta").style.display = "none";
   document.getElementById("admin-clients").style.display = "block";
 }
@@ -4956,11 +5071,12 @@ function openAdminCas() {
 
   document.getElementById("admin-overview").style.display = "none";
   document.getElementById("admin-clients").style.display = "none";
+  document.getElementById("admin-createclients").style.display = "none";
   document.getElementById("admin-cas").style.display = "block";
   document.getElementById("admin-manualrta").style.display = "none";
 }
 
-const ADMIN_PANELS = ["overview", "clients", "cas", "manualrta"];
+const ADMIN_PANELS = ["overview", "clients", "createclients","cas", "manualrta"];
 
 function showAdminPanel(name) {
   document.querySelectorAll("#adminTabs .tab").forEach(t => t.classList.remove("active"));
@@ -4982,6 +5098,9 @@ document.querySelector('#adminTabs .tab[data-admin="overview"]')
 
 document.querySelector('#adminTabs .tab[data-admin="clients"]')
   .addEventListener("click", openAdminClients);
+
+document.querySelector('#adminTabs .tab[data-admin="createclients"]')
+  ?.addEventListener("click", () => showAdminPanel("createclients"));
 
 document.querySelector('#adminTabs .tab[data-admin="cas"]')
   .addEventListener("click", openAdminCas);
@@ -5415,5 +5534,222 @@ document.querySelector('#adminTabs .tab[data-admin="cas"]')
     }
   });
 </script>
+
+<script>
+  // ---------- Client Manager ----------
+  const CL_BASE = "";
+  const CL_FIELDS = ["name", "user_type", "family_name", "login_id", "password",
+                     "pans", "mfu_can", "dob", "mobile", "email_connect", "arn"];
+  let clEditingId = null;
+
+  function clAuthHeaders() { return {}; }   // add auth headers once the backend check is finalised
+
+  function clEsc(v) {
+    return String(v ?? "").replace(/[&<>"']/g, c =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  const clEl = id => document.getElementById(id);
+
+  function clAlert(message, type = "error") {
+    const box = clEl("clAlertBox");
+    box.className = `cas-alert cas-alert-${type}`;
+    box.textContent = message;
+    box.classList.remove("d-none");
+  }
+
+  function clClearAlert() { clEl("clAlertBox").classList.add("d-none"); }
+
+  function clShowError(err) {
+    const msg = (err && err.message) || "Something went wrong.";
+    if (err && (err.status === 422 || err.status === 409)) {
+      const items = msg.split(/;\s*/).filter(Boolean);
+      clAlert(err.status === 409 ? "Duplicate PAN found:" : `Please fix ${items.length} issue(s):`);
+      const ul = document.createElement("ul");
+      ul.style.cssText = "margin:8px 0 0 18px;text-align:left";
+      items.forEach(t => { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+      clEl("clAlertBox").appendChild(ul);
+    } else {
+      clAlert(msg);
+    }
+  }
+
+  async function clRequest(method, path, body) {
+    const opts = { method, headers: { ...clAuthHeaders() } };
+    if (body !== undefined) {
+      opts.headers["Content-Type"] = "application/json";
+      opts.body = JSON.stringify(body);
+    }
+    let res;
+    try {
+      res = await fetch(CL_BASE + path, opts);
+    } catch (e) {
+      throw new Error("Cannot reach the server. Check your connection and try again.");
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(data.error || `Request failed (${res.status})`);
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  }
+
+  function clGetForm() {
+    const o = {};
+    CL_FIELDS.forEach(f => { o[f] = clEl("cl_" + f).value; });
+    return o;
+  }
+
+  function clSetMode() {
+    const editing = clEditingId !== null;
+    clEl("clModeLabel").textContent = editing ? `Editing client #${clEditingId}` : "Add Client/Family";
+    clEl("clSaveBtn").textContent = editing ? "Save Changes" : "Add Client";
+    clEl("clDeleteBtn").classList.toggle("d-none", !editing);
+    clEl("cl_password").placeholder = editing ? "Leave blank to keep current password" : "";
+  }
+
+  function clUpdateFamilyHint() {
+    clEl("clFamilyReq").textContent = clEl("cl_user_type").value === "family" ? "*" : "";
+  }
+
+  function clReset() {
+    CL_FIELDS.forEach(f => { clEl("cl_" + f).value = ""; });
+    clEl("cl_arn").value = "108842";
+    clEditingId = null;
+    clSetMode();
+    clUpdateFamilyHint();
+  }
+
+  function clFill(c) {
+    CL_FIELDS.forEach(f => { clEl("cl_" + f).value = f === "password" ? "" : (c[f] ?? ""); });
+    clEditingId = c.id;
+    clSetMode();
+    clUpdateFamilyHint();
+  }
+
+  function clCheck(b) {
+    const errs = [];
+    if (!b.name.trim()) errs.push("Name is required");
+    if (!b.user_type) errs.push("User type is required");
+    if (!b.pans.trim()) errs.push("PAN(s) is/are required");
+    if (!b.email_connect.trim()) errs.push("Email connect is required");
+    if (b.user_type === "family" && !b.family_name.trim()) errs.push("Family name is required when user type is Family");
+    return errs;
+  }
+
+  async function clSearch() {
+    const q = clEl("clSearchInput").value.trim();
+    const btn = clEl("clSearchBtn");
+    btn.disabled = true;
+    try {
+      const d = await clRequest("GET", "/client-admin/search?q=" + encodeURIComponent(q));
+      clEl("clResultsBody").innerHTML = d.clients.map(c => `
+        <tr>
+          <td>${clEsc(c.id)}</td>
+          <td>${clEsc(c.name)}</td>
+          <td>${clEsc(c.family_name)}</td>
+          <td>${clEsc(c.user_type)}</td>
+          <td>${clEsc(c.pans)}</td>
+          <td>${clEsc(c.email_connect)}</td>
+          <td><button type="button" class="btn" data-id="${clEsc(c.id)}">Edit</button></td>
+        </tr>`).join("");
+      const meta = clEl("clSearchMeta");
+      meta.textContent = d.total === 0 ? "No clients found."
+        : `${d.total} client(s) found` + (d.total > d.clients.length ? ` (showing first ${d.clients.length}, refine your search)` : "");
+      meta.classList.remove("d-none");
+      clEl("clResultsSection").classList.toggle("d-none", d.total === 0);
+    } catch (err) {
+      clShowError(err);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  clEl("clSearchBtn")?.addEventListener("click", () => { clClearAlert(); clSearch(); });
+  clEl("clSearchInput")?.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); clClearAlert(); clSearch(); }
+  });
+
+  clEl("clResultsBody")?.addEventListener("click", async e => {
+    const btn = e.target.closest("button[data-id]");
+    if (!btn) return;
+    clClearAlert();
+    try {
+      const d = await clRequest("GET", `/client-admin/${btn.dataset.id}`);
+      clFill(d.client);
+      clEl("clForm").scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (err) {
+      clShowError(err);
+    }
+  });
+
+  clEl("clNewBtn")?.addEventListener("click", () => {
+    clClearAlert();
+    clReset();
+    clEl("clModeLabel").scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => clEl("cl_name").focus({ preventScroll: true }), 400);
+  });
+  clEl("clClearBtn")?.addEventListener("click", () => { clClearAlert(); clReset(); });
+  clEl("cl_user_type")?.addEventListener("change", clUpdateFamilyHint);
+  clEl("cl_pans")?.addEventListener("blur", e => { e.target.value = e.target.value.toUpperCase(); });
+
+  clEl("clSaveBtn")?.addEventListener("click", async () => {
+    clClearAlert();
+    const body = clGetForm();
+    const errs = clCheck(body);
+    if (errs.length) {
+      const e = new Error(errs.join("; ")); e.status = 422;
+      clShowError(e);
+      return;
+    }
+
+    const btn = clEl("clSaveBtn");
+    const label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Saving...";
+    try {
+      if (clEditingId !== null) {
+        const d = await clRequest("PUT", `/client-admin/${clEditingId}`, body);
+        clFill(d.client);
+        clAlert("Client details updated.", "success");
+      } else {
+        const d = await clRequest("POST", "/client-admin", body);
+        clReset();
+        clAlert(`Client added with (id ${d.client.id}).`, "success");
+      }
+      clEl("clSearchInput").value = body.name.trim();
+      clSearch();
+    } catch (err) {
+      clShowError(err);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = clEditingId !== null ? "Save Changes" : "Add Client";
+    }
+  });
+
+  clEl("clDeleteBtn")?.addEventListener("click", async () => {
+    if (clEditingId === null) return;
+    const name = clEl("cl_name").value;
+    if (!confirm(`Delete client "${name}" (id ${clEditingId})? This cannot be undone.`)) return;
+
+    clClearAlert();
+    const btn = clEl("clDeleteBtn");
+    btn.disabled = true;
+    try {
+      await clRequest("DELETE", `/client-admin/${clEditingId}`);
+      clReset();
+      clAlert(`Client "${name}" deleted.`, "success");
+      clSearch();
+    } catch (err) {
+      clShowError(err);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  clReset();
+</script>
+
 </body>
 </html>
