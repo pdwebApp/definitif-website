@@ -30,6 +30,7 @@ from admin_api import admin_api
 from scripts.casData_pipeline import cas_bp
 from scripts.manual_rtaData_pipeline import manual_rta_bp
 from scripts.client_admin import client_admin_bp
+from scripts.decision_engine import decision_bp
 from blueprints.insights import insights_bp
 import uuid
 import threading
@@ -162,6 +163,7 @@ def create_app():
     app.register_blueprint(manual_rta_bp)
     app.register_blueprint(insights_bp)
     app.register_blueprint(client_admin_bp)
+    app.register_blueprint(decision_bp)
     app.secret_key = os.getenv("FLASK_SECRET_KEY", "dev-only-fallback")
     app.config["VALUATION_DATE"] = date.today() - timedelta(days=1)
 
