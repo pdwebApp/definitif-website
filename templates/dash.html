@@ -7476,7 +7476,7 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
         tool.classList.add('c3-embed');
         tool.querySelectorAll('.dc-c3-h').forEach(function (h) {
             var t = h.textContent.trim().toLowerCase();
-            if (t !== 'health check' && t !== 'holdings' && t !== 'transactions') return;
+            if (t !== 'transactions') return;
             var n = h;
             while (n) {
                 n.setAttribute('data-c3-hidden', '1'); n.style.display = 'none';
@@ -9314,9 +9314,9 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
                        'https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js'];
     var CONC_RULES = [
         { code: 'fund', label: 'Single fund', short: 'Fund', warn: 20, high: 30 },
-        { code: 'amc', label: 'Single AMC', short: 'AMC', warn: 35, high: 50 },
-        { code: 'cat', label: 'Single category', short: 'Category', warn: 35, high: 50 },
-        { code: 'small', label: 'Small + micro cap (look-through)', short: 'Small cap', warn: 15, high: 25 },
+        { code: 'amc', label: 'Single AMC', short: 'AMC', warn: 40, high: 50 },
+        { code: 'cat', label: 'Single category', short: 'Category', warn: 45, high: 60 },
+        { code: 'small', label: 'Small + micro cap (look-through)', short: 'Small cap', warn: 20, high: 30 },
         { code: 'credit', label: 'Credit risk, BBB and below (look-through)', short: 'Credit', warn: 5, high: 10 },
         { code: 'aum', label: 'Firm share of a fund\u2019s AUM', short: 'Fund AUM share', warn: 1, high: 3 }
     ];
@@ -11647,6 +11647,13 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
       ]);
     }
 
+    function c3ResizeCharts() {
+        if (!window.Plotly) return;
+        document.querySelectorAll('#dcC3Body .js-plotly-plot').forEach(function (g) {
+            try { Plotly.Plots.resize(g); } catch (e) {}
+        });
+    }
+
     function c3Open(sel) {
       c3.sel = sel; c3.expanded = {}; c3.loading = true; c3ClearAlert();
       dcC3Empty.classList.add('d-none'); dcC3Empty.style.display = 'none';
@@ -11668,7 +11675,10 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
           dcC3Empty.classList.remove('d-none'); dcC3Empty.style.display = '';
           c3Alert(e.message);
         })
-        .then(function () { c3.loading = false; c3Busy(false); });
+        .then(function () {
+          c3.loading = false; c3Busy(false);
+          requestAnimationFrame(function () { setTimeout(c3ResizeCharts, 50); });
+        });
     }
 
     window.c3OpenExternal = function (label, pans, can) {
@@ -11704,6 +11714,18 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
             return { k: bk, pct: total ? bv / total * 100 : 0 };
         }
         if (!total) { add('Portfolio', 'No priced holdings', 'The client holds no units with a recent NAV.', 'Info'); return out; }
+        
+        var pl = c3.sel && c3.sel.pans;
+        var pans = Array.isArray(pl) ? pl : String(pl || '').split(',').map(function (p) { return p.trim(); }).filter(Boolean);
+        pans = pans.filter(function (p, i) { return pans.indexOf(p) === i; });
+        var N = Math.max(1, pans.length);
+
+        function ovSev(v, code) {
+            var r = OVL_RULE[code];
+            var wide = (code === 'count' || code === 'tail');
+            function t(base) { return base + (N - 1) * (wide ? Math.ceil(base / 2) : 1); }
+            return sevOf(v, { warn: t(r.warn), high: t(r.high) });
+        }
 
         var amc = {}, cat = {}, la = { eq: 0, bd: 0 }, small = 0, credit = 0, sch = {};
         H.forEach(function (r) {
@@ -11729,17 +11751,23 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
         add('Concentration', 'Credit risk', nf2.format(cp) + '% in debt rated BBB or below, looking through bond funds', sevOf(cp, CONC_RULE.credit));
 
         var maxFol = Math.max.apply(null, H.map(function (r) { return r.folios; }));
-        add('Overlap', 'Folios per fund', maxFol > 1 ? 'One fund is held in ' + maxFol + ' folios' : 'Each fund is in one folio', sevOf(maxFol, OVL_RULE.folio));
-        var schemes = Object.keys(sch).map(function (k) { return sch[k]; }), maxPlan = Math.max.apply(null, schemes.map(function (s) { return s.isins; }));
-        add('Overlap', 'Plans per scheme', maxPlan > 1 ? 'A scheme is held in ' + maxPlan + ' plans or options' : 'No scheme is held twice', sevOf(maxPlan, OVL_RULE.plan));
+        add('Overlap', 'Folios per fund', maxFol > 1 ? 'One fund is held in ' + maxFol + ' folios' : 'Each fund is in one folio', ovSev(maxFol, 'folio'));
+
+        var schemes = Object.keys(sch).map(function (k) { return sch[k]; }),
+            maxPlan = Math.max.apply(null, schemes.map(function (s) { return s.isins; }));
+        add('Overlap', 'Plans per scheme', maxPlan > 1 ? 'A scheme is held in ' + maxPlan + ' plans or options' : 'No scheme is held twice', ovSev(maxPlan, 'plan'));
+
         var byCat = {};
         schemes.forEach(function (s) { if (s.cat) (byCat[s.cat] = byCat[s.cat] || []).push(s); });
         var maxCat = 0, maxCatName = '';
         Object.keys(byCat).forEach(function (k) { if (byCat[k].length > maxCat) { maxCat = byCat[k].length; maxCatName = k; } });
-        add('Overlap', 'Funds in one category', maxCat > 1 ? maxCat + ' funds in ' + maxCatName : 'No category has more than one fund', sevOf(maxCat, OVL_RULE.cat));
-        add('Overlap', 'Number of funds', schemes.length + ' distinct schemes', sevOf(schemes.length, OVL_RULE.count));
+        add('Overlap', 'Funds in one category', maxCat > 1 ? maxCat + ' funds in ' + maxCatName : 'No category has more than one fund', ovSev(maxCat, 'cat'));
+
+        add('Overlap', 'Number of funds', schemes.length + ' distinct schemes', ovSev(schemes.length, 'count'));
+
         var tiny = schemes.filter(function (s) { return s.v / total * 100 < 2; }).length;
-        add('Overlap', 'Tiny positions', tiny + ' scheme(s) below 2% of the portfolio', sevOf(tiny, OVL_RULE.tail));
+        add('Overlap', 'Tiny positions', tiny + ' scheme(s) below 2% of the portfolio', ovSev(tiny, 'tail'));
+
 
         // plan and broker code
         var ours = {}, saved = '';
@@ -11833,12 +11861,14 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
         }).join('');
 
         var sig = c3Signals(d, R);
+        c3.sig = sig;
+        var hw = $('dcC3HealthWrap');
+        if (hw) hw.classList.remove('d-none');
         $('dcC3Signals').innerHTML = sig.map(function (s) {
             return '<div class="dc-sig dc-sig-' + esc(s.sev) + '"><div class="dc-sig-head"><span class="dc-sig-area">' + esc(s.area) +
-                   '</span><span class="dc-st dc-st-' + esc(s.sev.toLowerCase()) + '">' + esc(s.sev) + '</span></div>' +
-                   '<div class="dc-sig-title">' + esc(s.title) + '</div><div class="dc-sig-text">' + esc(s.text) + '</div></div>';
+                '</span><span class="dc-st dc-st-' + esc(s.sev.toLowerCase()) + '">' + esc(s.sev) + '</span></div>' +
+                '<div class="dc-sig-title">' + esc(s.title) + '</div><div class="dc-sig-text">' + esc(s.text) + '</div></div>';
         }).join('');
-        c3.sig = sig;
 
         c3RenderHoldings();
         c3RenderSips();
@@ -12553,7 +12583,7 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
         if (note) para(note, 7, [110, 120, 135], 0);
 
         // ===== 2. Health Check =====
-        if (!clientView && (c3.sig || []).length) {
+        if ((c3.sig || []).length) {
             section('Health Check');
             table(['Area', 'Severity', 'Check', 'Detail'],
                 c3.sig.map(function (s) { return [s.area, s.sev, s.title, s.text]; }),

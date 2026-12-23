@@ -5013,7 +5013,9 @@ margin-top:30px;
 /* ===== Dark mode and mobile: Overview, Data Management landing, Decision Centre =====
    Dark mode follows body.dark, which dash.html already sets from prefers-color-scheme.
    Adjust the palette below to match the rest of your dark theme. */
-body.dark .dc-panel {
+body.dark .dc-panel,
+body.dark #c360Host,
+body.dark .dc-tool {
   --dc-surface: #1b2432;
   --dc-bg-soft: #232d3f;
   --dc-border: #34415a;
@@ -5026,9 +5028,15 @@ body.dark .dc-panel {
   color: #e5e9f0;
   color-scheme: dark;
 }
-body.dark .dc-panel .dc-input::placeholder { color: #7d8aa3; }
-body.dark .dc-panel a, body.dark .dc-panel .dc-link { color: var(--dc-accent); }
+body.dark .dc-panel .dc-input::placeholder,
+body.dark #c360Host .dc-input::placeholder,
+body.dark .dc-tool .dc-input::placeholder { color: #7d8aa3; }
+body.dark .dc-panel a, body.dark .dc-panel .dc-link,
+body.dark #c360Host a, body.dark #c360Host .dc-link { color: var(--dc-accent); }
 body.dark #ovRoot .ov-key { box-shadow: none; }
+
+#dcC3Alert.d-none,
+.dc-alert:empty { display: none !important; }
 
 /* generated dark overrides for the existing components */
 body.dark .dc-card { background: var(--dc-surface); }
