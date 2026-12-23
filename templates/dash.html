@@ -48,7 +48,7 @@ body{visibility:hidden}
 <button class="tab" data-tab="holdings">Clanview</button>
 <button class="tab" data-tab="performance">Performance</button>
 <button class="tab" data-tab="profit">Profitbook</button>
-<button class="tab" data-tab="transactions">Holdings</button>
+<button class="tab" data-tab="transactions">OneViéw</button>
 </div>
 
 <div class="tab-panel" id="admin-overview" style="display:none"></div>
@@ -61,7 +61,7 @@ body{visibility:hidden}
     <div id="dmHub">
       <div class="dc-head">
         <h2>Data Management</h2>
-        <p class="dc-sub">Add clients and bring in transaction data.</p>
+        <p class="dc-sub">Add clients and bring in transaction and FD / bond data.</p>
       </div>
       <div class="dc-hub-grid">
         <button type="button" class="dc-tile" data-dm-tool="clients">
@@ -82,262 +82,435 @@ body{visibility:hidden}
           <span class="dc-tile-desc">Upload transactions from the standard Excel template, with duplicate checks.</span>
           <span class="dc-tile-foot"><span class="dc-tile-go">Open <i class="fa-solid fa-arrow-right"></i></span></span>
         </button>
+        <button type="button" class="dc-tile" data-dm-tool="fixedincome">
+          <span class="dc-tile-icon"><i class="fa-solid fa-landmark"></i></span>
+          <span class="dc-tile-title">FD / Bond Entry</span>
+          <span class="dc-tile-desc">Record Fixed Deposits and Corporate Bonds for a client, with a live value estimate.</span>
+          <span class="dc-tile-foot"><span class="dc-tile-go">Open <i class="fa-solid fa-arrow-right"></i></span></span>
+        </button>
       </div>
     </div>
 
-    <!-- TOOLS: paste your existing card blocks unchanged -->
+    <!-- TOOL: Client Manager -->
     <div id="dmTool_clients" class="dc-tool d-none">
       <button type="button" class="dc-back"><i class="fa-solid fa-arrow-left"></i> Data Management</button>
-        <!-- your existing <div class="card cl-card"> ... </div> -->
-        <div class="card cl-card">
+      <div class="card cl-card">
 
-            <div class="cl-header">
-                <h3>Client Manager</h3>
-                <p class="cl-subtitle">
-                    Add a new client, or search to edit / delete an existing one.<br>
-                    PAN must be unique. Family clients can have several PANs separated by commas.
-                </p>
-            </div>
-
-            <!-- Search -->
-            <div class="cl-bar">
-                <div class="cl-field">
-                    <label for="clSearchInput">Search Client</label>
-                    <input type="text" id="clSearchInput" placeholder="Name, PAN, email, login ID, mobile..." autocomplete="off" />
-                </div>
-                <button type="button" id="clSearchBtn" class="btn primary cl-btn">Search</button>
-                <button type="button" id="clNewBtn" class="btn cl-btn cl-btn-secondary">+ New Client</button>
-            </div>
-
-            <div id="clSearchMeta" class="cl-meta d-none"></div>
-
-            <div id="clResultsSection" class="cl-results d-none">
-                <div class="table-scroll cl-table-scroll">
-                    <table class="freeze-table cl-table">
-                        <thead>
-                            <tr>
-                                <th>id</th>
-                                <th>name</th>
-                                <th>family_name</th>
-                                <th>user_type</th>
-                                <th>pans</th>
-                                <th>email_connect</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody id="clResultsBody"></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <hr class="cl-divider">
-            <h4 id="clModeLabel" class="cl-section-title">Add Client/Family</h4>
-
-            <div id="clAlertBox" class="cl-alert d-none" role="alert"></div>
-
-            <!-- Add / edit form -->
-            <form id="clForm" class="cl-form" onsubmit="return false;" autocomplete="off">
-                <div class="cl-grid">
-                    <div class="cl-field">
-                        <label for="cl_name">Name *</label>
-                        <input type="text" id="cl_name" />
-                    </div>
-                    <div class="cl-field">
-                        <label for="cl_user_type">User type *</label>
-                        <select id="cl_user_type">
-                            <option value="">Select...</option>
-                            <option value="individual">Individual</option>
-                            <option value="firm">Firm</option>
-                            <option value="family">Family</option>
-                            <option value="dummy">Dummy</option>
-                        </select>
-                    </div>
-                    <div class="cl-field">
-                        <label for="cl_family_name">Family name <span id="clFamilyReq"></span></label>
-                        <input type="text" id="cl_family_name" />
-                    </div>
-                    <div class="cl-field">
-                        <label for="cl_pans">PAN(s) *</label>
-                        <input type="text" id="cl_pans" placeholder="ABCDE1234F  (family: comma separated)" />
-                    </div>
-                    <div class="cl-field">
-                        <label for="cl_email_connect">Email *</label>
-                        <input type="text" id="cl_email_connect" />
-                    </div>
-                    <div class="cl-field">
-                        <label for="cl_login_id">Login ID</label>
-                        <input type="text" id="cl_login_id" />
-                    </div>
-                    <div class="cl-field">
-                        <label for="cl_password">Password</label>
-                        <input type="password" id="cl_password" autocomplete="new-password" />
-                    </div>
-                    <div class="cl-field">
-                        <label for="cl_mfu_can">MFU CAN</label>
-                        <input type="text" id="cl_mfu_can" />
-                    </div>
-                    <div class="cl-field">
-                        <label for="cl_dob">Date of birth</label>
-                        <input type="date" id="cl_dob" />
-                    </div>
-                    <div class="cl-field">
-                        <label for="cl_mobile">Mobile</label>
-                        <input type="text" id="cl_mobile" />
-                    </div>
-                    <div class="cl-field">
-                        <label for="cl_arn">ARN</label>
-                        <input type="text" id="cl_arn" />
-                    </div>
-                </div>
-
-                <div class="cl-actions">
-                    <button type="button" id="clSaveBtn" class="btn primary cl-btn">Add Client</button>
-                    <button type="button" id="clClearBtn" class="btn cl-btn cl-btn-secondary">Clear</button>
-                    <button type="button" id="clDeleteBtn" class="btn cl-btn cl-btn-danger d-none">Delete Client</button>
-                </div>
-            </form>
-
+        <div class="cl-header">
+          <h3>Client Manager</h3>
+          <p class="cl-subtitle">
+            Add a new client, or search to edit / delete an existing one.<br>
+            PAN must be unique. Family clients can have several PANs separated by commas.
+          </p>
         </div>
+
+        <!-- Search -->
+        <div class="cl-bar">
+          <div class="cl-field">
+            <label for="clSearchInput">Search Client</label>
+            <input type="text" id="clSearchInput" placeholder="Name, PAN, email, login ID, mobile..." autocomplete="off" />
+          </div>
+          <button type="button" id="clSearchBtn" class="btn primary cl-btn">Search</button>
+          <button type="button" id="clNewBtn" class="btn cl-btn cl-btn-secondary">+ New Client</button>
+        </div>
+
+        <div id="clSearchMeta" class="cl-meta d-none"></div>
+
+        <div id="clResultsSection" class="cl-results d-none">
+          <div class="table-scroll cl-table-scroll">
+            <table class="freeze-table cl-table">
+              <thead>
+                <tr>
+                  <th>id</th>
+                  <th>name</th>
+                  <th>family_name</th>
+                  <th>user_type</th>
+                  <th>pans</th>
+                  <th>email_connect</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="clResultsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <hr class="cl-divider">
+        <h4 id="clModeLabel" class="cl-section-title">Add Client/Family</h4>
+
+        <div id="clAlertBox" class="cl-alert d-none" role="alert"></div>
+
+        <!-- Add / edit form -->
+        <form id="clForm" class="cl-form" onsubmit="return false;" autocomplete="off">
+          <div class="cl-grid">
+            <div class="cl-field">
+              <label for="cl_name">Name *</label>
+              <input type="text" id="cl_name" />
+            </div>
+            <div class="cl-field">
+              <label for="cl_user_type">User type *</label>
+              <select id="cl_user_type">
+                <option value="">Select...</option>
+                <option value="individual">Individual</option>
+                <option value="firm">Firm</option>
+                <option value="family">Family</option>
+                <option value="dummy">Dummy</option>
+              </select>
+            </div>
+            <div class="cl-field">
+              <label for="cl_family_name">Family name <span id="clFamilyReq"></span></label>
+              <input type="text" id="cl_family_name" />
+            </div>
+            <div class="cl-field">
+              <label for="cl_pans">PAN(s) *</label>
+              <input type="text" id="cl_pans" placeholder="ABCDE1234F  (family: comma separated)" />
+            </div>
+            <div class="cl-field">
+              <label for="cl_email_connect">Email *</label>
+              <input type="text" id="cl_email_connect" />
+            </div>
+            <div class="cl-field">
+              <label for="cl_login_id">Login ID</label>
+              <input type="text" id="cl_login_id" />
+            </div>
+            <div class="cl-field">
+              <label for="cl_password">Password</label>
+              <input type="password" id="cl_password" autocomplete="new-password" />
+            </div>
+            <div class="cl-field">
+              <label for="cl_mfu_can">MFU CAN</label>
+              <input type="text" id="cl_mfu_can" />
+            </div>
+            <div class="cl-field">
+              <label for="cl_dob">Date of birth</label>
+              <input type="date" id="cl_dob" />
+            </div>
+            <div class="cl-field">
+              <label for="cl_mobile">Mobile</label>
+              <input type="text" id="cl_mobile" />
+            </div>
+            <div class="cl-field">
+              <label for="cl_arn">ARN</label>
+              <input type="text" id="cl_arn" />
+            </div>
+          </div>
+
+          <div class="cl-actions">
+            <button type="button" id="clSaveBtn" class="btn primary cl-btn">Add Client</button>
+            <button type="button" id="clClearBtn" class="btn cl-btn cl-btn-secondary">Clear</button>
+            <button type="button" id="clDeleteBtn" class="btn cl-btn cl-btn-danger d-none">Delete Client</button>
+          </div>
+        </form>
+
+      </div>
     </div>
 
+    <!-- TOOL: CAS Upload -->
     <div id="dmTool_cas" class="dc-tool d-none">
       <button type="button" class="dc-back"><i class="fa-solid fa-arrow-left"></i> Data Management</button>
-      <!-- your existing <div class="card cas-upload-card"> ... CAS ... </div> -->
-        <div class="card cas-upload-card">
-            <div class="cas-upload-header">
-                <h3>CAS Statement Importer</h3>
-                <p class="cas-upload-subtitle">
-                    Upload your CAMS or KFintech Consolidated Account Statement (PDF).<br>
-                    Duplicate transactions are skipped, and the ISIN Mapper refreshes automatically after upload.
-                </p>
-            </div>
-
-            <form id="casForm" class="cas-upload-form">
-                <div class="cas-upload-field">
-                    <label for="cas_file">CAS PDF File</label>
-                    <input
-                        type="file"
-                        id="cas_file"
-                        name="cas_file"
-                        accept=".pdf"
-                        required
-                    />
-                </div>
-
-                <div class="cas-upload-field">
-                    <label for="casPassword">PDF Password (if protected)</label>
-                    <input
-                        type="password"
-                        id="casPassword"
-                        name="password"
-                        placeholder="Leave blank if unprotected"
-                    />
-                </div>
-
-                <button type="submit" id="parseBtn" class="btn primary">
-                    1. Parse, Validate & Preview
-                </button>
-            </form>
-
-            <div id="casAlertBox" class="cas-alert d-none" role="alert"></div>
-
-            <datalist id="fundIsinDatalist"></datalist>
-
-            <div id="casPreviewSection" class="cas-preview-section d-none">
-                <div class="cas-preview-header">
-                    <div>
-                        <span id="casPreviewSummary" class="cas-preview-summary"></span>
-                        <span id="casMissingIsinBadge" class="cas-missing-badge d-none"></span>
-                    </div>
-
-                    <button id="casUploadBtn" class="btn primary">
-                        2. Upload New Records & Refresh ISIN Mapper
-                    </button>
-                </div>
-
-                <div class="table-scroll cas-preview-scroll">
-                    <table class="freeze-table cas-preview-table">
-                        <thead>
-                            <tr>
-                                <th>txn_id</th>
-                                <th>traddate</th>
-                                <th>folio_no</th>
-                                <th>isin</th>
-                                <th>prodcode</th>
-                                <th>fund_name</th>
-                                <th>txn_code</th>
-                                <th>trxnno</th>
-                                <th>trxnstat</th>
-                                <th class="text-end">purprice</th>
-                                <th class="text-end">units</th>
-                                <th class="text-end">amount</th>
-                            </tr>
-                        </thead>
-                        <tbody id="casPreviewBody"></tbody>
-                    </table>
-                </div>
-            </div>
+      <div class="card cas-upload-card">
+        <div class="cas-upload-header">
+          <h3>CAS Statement Importer</h3>
+          <p class="cas-upload-subtitle">
+            Upload your CAMS or KFintech Consolidated Account Statement (PDF).<br>
+            Duplicate transactions are skipped, and the ISIN Mapper refreshes automatically after upload.
+          </p>
         </div>
+
+        <form id="casForm" class="cas-upload-form">
+          <div class="cas-upload-field">
+            <label for="cas_file">CAS PDF File</label>
+            <input type="file" id="cas_file" name="cas_file" accept=".pdf" required />
+          </div>
+
+          <div class="cas-upload-field">
+            <label for="casPassword">PDF Password (if protected)</label>
+            <input type="password" id="casPassword" name="password" placeholder="Leave blank if unprotected" />
+          </div>
+
+          <button type="submit" id="parseBtn" class="btn primary">
+            1. Parse, Validate & Preview
+          </button>
+        </form>
+
+        <div id="casAlertBox" class="cas-alert d-none" role="alert"></div>
+
+        <datalist id="fundIsinDatalist"></datalist>
+
+        <div id="casPreviewSection" class="cas-preview-section d-none">
+          <div class="cas-preview-header">
+            <div>
+              <span id="casPreviewSummary" class="cas-preview-summary"></span>
+              <span id="casMissingIsinBadge" class="cas-missing-badge d-none"></span>
+            </div>
+
+            <button id="casUploadBtn" class="btn primary">
+              2. Upload New Records & Refresh ISIN Mapper
+            </button>
+          </div>
+
+          <div class="table-scroll cas-preview-scroll">
+            <table class="freeze-table cas-preview-table">
+              <thead>
+                <tr>
+                  <th>txn_id</th>
+                  <th>traddate</th>
+                  <th>folio_no</th>
+                  <th>isin</th>
+                  <th>prodcode</th>
+                  <th>fund_name</th>
+                  <th>txn_code</th>
+                  <th>trxnno</th>
+                  <th>trxnstat</th>
+                  <th class="text-end">purprice</th>
+                  <th class="text-end">units</th>
+                  <th class="text-end">amount</th>
+                </tr>
+              </thead>
+              <tbody id="casPreviewBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </div>
 
+    <!-- TOOL: Manual Upload -->
     <div id="dmTool_manual" class="dc-tool d-none">
       <button type="button" class="dc-back"><i class="fa-solid fa-arrow-left"></i> Data Management</button>
-        <!-- your existing <div class="card cas-upload-card"> ... Manual ... </div> -->
-        <div class="card cas-upload-card">
-            <div class="cas-upload-header">
-                <h3>Manual Transaction Importer</h3>
-                <p class="cas-upload-subtitle">
-                    Use the standard Excel template below to upload your transaction data.<br>
-                    Auto-generates transaction numbers, skips duplicates, and refreshes the ISIN Mapper upon upload.
-                </p>
-                <button type="button" id="rtaTemplateBtn" class="btn">Download Template</button>
-            </div>
-
-            <form id="rtaForm" class="cas-upload-form" onsubmit="return false;">
-                <div class="cas-upload-field">
-                    <label for="rta_file">Transaction File (.xlsx)</label>
-                    <input type="file" id="rta_file" name="file"
-                        accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
-                </div>
-                <button type="button" id="rtaPreviewBtn" class="btn primary">1. Validate & Preview</button>
-            </form>
-
-            <div id="rtaAlertBox" class="cas-alert d-none" role="alert"></div>
-
-            <div id="rtaPreviewSection" class="cas-preview-section d-none">
-                <div class="cas-preview-header">
-                    <div>
-                        <span id="rtaPreviewSummary" class="cas-preview-summary"></span>
-                    </div>
-                    <button type="button" id="rtaCommitBtn" class="btn primary">2. Upload New Records & Refresh ISIN Mapper</button>
-                </div>
-
-                <div class="table-scroll cas-preview-scroll">
-                <table class="freeze-table cas-preview-table">
-                    <thead>
-                        <tr>
-                            <th>status</th>
-                            <th>txn_id</th>
-                            <th>traddate</th>
-                            <th>pan</th>
-                            <th>folio_no</th>
-                            <th>isin</th>
-                            <th>prodcode</th>
-                            <th>fund_name</th>
-                            <th>transaction_type</th>
-                            <th>txn_code</th>
-                            <th>trxnno</th>
-                            <th>trxnstat</th>
-                            <th class="text-end">purprice</th>
-                            <th class="text-end">units</th>
-                            <th class="text-end">amount</th>
-                        </tr>
-                    </thead>
-                    <tbody id="rtaPreviewBody"></tbody>
-                </table>
-            </div>
-            </div>
+      <div class="card cas-upload-card">
+        <div class="cas-upload-header">
+          <h3>Manual Transaction Importer</h3>
+          <p class="cas-upload-subtitle">
+            Use the standard Excel template below to upload your transaction data.<br>
+            Auto-generates transaction numbers, skips duplicates, and refreshes the ISIN Mapper upon upload.
+          </p>
+          <button type="button" id="rtaTemplateBtn" class="btn">Download Template</button>
         </div>
+
+        <form id="rtaForm" class="cas-upload-form" onsubmit="return false;">
+          <div class="cas-upload-field">
+            <label for="rta_file">Transaction File (.xlsx)</label>
+            <input type="file" id="rta_file" name="file"
+                   accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+          </div>
+          <button type="button" id="rtaPreviewBtn" class="btn primary">1. Validate & Preview</button>
+        </form>
+
+        <div id="rtaAlertBox" class="cas-alert d-none" role="alert"></div>
+
+        <div id="rtaPreviewSection" class="cas-preview-section d-none">
+          <div class="cas-preview-header">
+            <div>
+              <span id="rtaPreviewSummary" class="cas-preview-summary"></span>
+            </div>
+            <button type="button" id="rtaCommitBtn" class="btn primary">2. Upload New Records & Refresh ISIN Mapper</button>
+          </div>
+
+          <div class="table-scroll cas-preview-scroll">
+            <table class="freeze-table cas-preview-table">
+              <thead>
+                <tr>
+                  <th>status</th>
+                  <th>txn_id</th>
+                  <th>traddate</th>
+                  <th>pan</th>
+                  <th>folio_no</th>
+                  <th>isin</th>
+                  <th>prodcode</th>
+                  <th>fund_name</th>
+                  <th>transaction_type</th>
+                  <th>txn_code</th>
+                  <th>trxnno</th>
+                  <th>trxnstat</th>
+                  <th class="text-end">purprice</th>
+                  <th class="text-end">units</th>
+                  <th class="text-end">amount</th>
+                </tr>
+              </thead>
+              <tbody id="rtaPreviewBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOOL: FD / Bond Entry -->
+    <div id="dmTool_fixedincome" class="dc-tool d-none">
+      <button type="button" class="dc-back"><i class="fa-solid fa-arrow-left"></i> Data Management</button>
+
+      <div id="fiPanel" class="card cl-card">
+        <div class="cl-header">
+          <h3>Fixed Deposit / Bond Data Entry</h3>
+          <p class="cl-subtitle">
+            Record Fixed Deposits and Corporate Bonds held by a client. Values are estimated from the terms you enter,
+            because there is no daily price.<br>
+            FD number / ISIN must be unique per PAN. Saving also creates the purchase entry automatically.
+          </p>
+        </div>
+
+        <div id="fiAlert" class="cas-alert d-none" role="alert"></div>
+
+        <!-- Saved instruments -->
+        <div class="cl-bar">
+          <div class="cl-field">
+            <label for="fiSearch">Search saved FDs / Bonds</label>
+            <input type="text" id="fiSearch" placeholder="Name, issuer, FD number, PAN..." autocomplete="off">
+          </div>
+          <button type="button" id="fiSearchBtn" class="btn primary cl-btn">Search</button>
+          <button type="button" id="fiNewBtn" class="btn cl-btn cl-btn-secondary">New Entry</button>
+        </div>
+        <div id="fiMeta" class="cl-meta d-none"></div>
+        <div id="fiListWrap" class="cl-results d-none">
+          <div class="table-scroll cl-table-scroll">
+            <table class="freeze-table cl-table">
+              <thead>
+                <tr>
+                  <th>Type</th><th>Instrument</th><th>Issuer</th><th>PAN</th>
+                  <th class="text-end">Invested</th><th class="text-end">Rate %</th>
+                  <th>Maturity</th><th class="text-end">Value today</th><th>Status</th><th></th>
+                </tr>
+              </thead>
+              <tbody id="fiListBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <hr class="cl-divider">
+        <h4 id="fiModeLabel" class="cl-section-title">Add Fixed Deposit / Bond</h4>
+
+        <form id="fiForm" class="cl-form" onsubmit="return false" autocomplete="off">
+          <div class="cl-grid">
+            <div class="cl-field">
+              <label for="fi_asset_type">Type</label>
+              <select id="fi_asset_type">
+                <option value="FD">Fixed Deposit</option>
+                <option value="BOND">Bond</option>
+              </select>
+            </div>
+            <div class="cl-field">
+              <label for="fi_pan">Client PAN</label>
+              <input type="text" id="fi_pan" list="fiPanList" placeholder="ABCDE1234F">
+              <datalist id="fiPanList"></datalist>
+            </div>
+            <div class="cl-field">
+              <label for="fi_can">MFU CAN (optional)</label>
+              <input type="text" id="fi_can">
+            </div>
+
+            <div class="cl-field">
+              <label for="fi_instrument_key" id="fiLblKey">FD number</label>
+              <input type="text" id="fi_instrument_key">
+            </div>
+            <div class="cl-field">
+              <label for="fi_instrument_name">Instrument name</label>
+              <input type="text" id="fi_instrument_name" placeholder="e.g. HDFC Bank 3-year FD">
+            </div>
+            <div class="cl-field">
+              <label for="fi_issuer">Issuer / Bank</label>
+              <input type="text" id="fi_issuer">
+            </div>
+
+            <div class="cl-field" data-fi-show="BOND">
+              <label for="fi_isin">ISIN</label>
+              <input type="text" id="fi_isin" maxlength="12">
+            </div>
+            <div class="cl-field" data-fi-show="BOND">
+              <label for="fi_face_value">Face value per unit</label>
+              <input type="number" id="fi_face_value" min="0" step="any">
+            </div>
+            <div class="cl-field" data-fi-show="BOND">
+              <label for="fi_units">Units</label>
+              <input type="number" id="fi_units" min="0" step="any">
+            </div>
+
+            <div class="cl-field">
+              <label for="fi_purchase_price" id="fiLblPrice">Amount invested</label>
+              <input type="number" id="fi_purchase_price" min="0" step="any">
+            </div>
+            <div class="cl-field">
+              <label for="fi_purchase_date">Purchase date</label>
+              <input type="date" id="fi_purchase_date">
+            </div>
+            <div class="cl-field">
+              <label for="fi_maturity_date">Maturity date</label>
+              <input type="date" id="fi_maturity_date">
+            </div>
+
+            <div class="cl-field">
+              <label for="fi_interest_rate">Interest / coupon rate (% a year)</label>
+              <input type="number" id="fi_interest_rate" min="0" step="any">
+            </div>
+            <div class="cl-field">
+              <label for="fi_interest_type">Interest type</label>
+              <select id="fi_interest_type">
+                <option value="CUMULATIVE">Cumulative (paid at maturity)</option>
+                <option value="PAYOUT">Regular payout</option>
+                <option value="ZERO_COUPON">Zero coupon (discount)</option>
+              </select>
+            </div>
+            <div class="cl-field" data-fi-int="PAYOUT">
+              <label for="fi_payout_frequency">Payout frequency</label>
+              <select id="fi_payout_frequency">
+                <option value="MONTHLY">Monthly</option>
+                <option value="QUARTERLY">Quarterly</option>
+                <option value="HALF_YEARLY">Half-yearly</option>
+                <option value="ANNUAL">Annual</option>
+                <option value="AT_MATURITY">At maturity</option>
+              </select>
+            </div>
+            <div class="cl-field" data-fi-int="CUMULATIVE">
+              <label for="fi_compounding_frequency">Compounding</label>
+              <select id="fi_compounding_frequency">
+                <option value="QUARTERLY">Quarterly</option>
+                <option value="MONTHLY">Monthly</option>
+                <option value="HALF_YEARLY">Half-yearly</option>
+                <option value="ANNUAL">Annual</option>
+              </select>
+            </div>
+
+            <div class="cl-field">
+              <label for="fi_interest_start_date">Interest start date (if different)</label>
+              <input type="date" id="fi_interest_start_date">
+            </div>
+            <div class="cl-field">
+              <label for="fi_day_count">Day count</label>
+              <select id="fi_day_count">
+                <option value="ACT/365">ACT/365</option>
+                <option value="30/360">30/360</option>
+              </select>
+            </div>
+            <div class="cl-field">
+              <label for="fi_status">Status</label>
+              <select id="fi_status">
+                <option value="ACTIVE">Active</option>
+                <option value="MATURED">Matured</option>
+                <option value="CLOSED">Closed</option>
+              </select>
+            </div>
+
+            <div class="cl-field" data-fi-show="BOND">
+              <label for="fi_manual_price">Market price per unit (optional)</label>
+              <input type="number" id="fi_manual_price" min="0" step="any">
+            </div>
+            <div class="cl-field" data-fi-show="BOND">
+              <label for="fi_manual_price_date">Price as on</label>
+              <input type="date" id="fi_manual_price_date">
+            </div>
+            <div class="cl-field">
+              <label for="fi_remarks">Remarks</label>
+              <input type="text" id="fi_remarks">
+            </div>
+          </div>
+
+          <div id="fiPreview" class="fi-preview d-none"></div>
+
+          <div class="cl-actions">
+            <button type="button" id="fiSaveBtn" class="btn primary cl-btn">Save</button>
+            <button type="button" id="fiClearBtn" class="btn cl-btn cl-btn-secondary">Clear</button>
+            <button type="button" id="fiDeleteBtn" class="btn cl-btn cl-btn-danger d-none">Delete</button>
+          </div>
+        </form>
+      </div>
     </div>
 
   </div>
@@ -393,7 +566,7 @@ body{visibility:hidden}
             </button>
             <button type="button" class="dc-tile" data-dc-tool="client360">
                 <span class="dc-tile-icon"><i class="fa-solid fa-user-tie"></i></span>
-                <span class="dc-tile-title">Client 360</span>
+                <span class="dc-tile-title">OneViéw</span>
                 <span class="dc-tile-desc">One interactive page per client or family: value history, allocation, XIRR, health checks, SIPs and transactions.</span>
                 <span class="dc-tile-foot">
                     <span class="dc-badge dc-badge-live">Live</span>
@@ -659,7 +832,7 @@ body{visibility:hidden}
                     <button type="button" id="dcSipApply" class="btn primary">Apply Filter</button>
                     <button type="button" id="dcSipReset" class="btn">Reset</button>
                     <button type="button" id="dcSipRefresh" class="btn">Refresh</button>
-                    <button type="button" id="dcSipExport" class="btn">Export Excel</button>
+                    <button type="button" id="dcSipExport" class="btn">Export</button>
                 </div>
             </div>
 
@@ -767,7 +940,7 @@ body{visibility:hidden}
                     <button type="button" id="dcTaxApply" class="btn primary">Apply Filter</button>
                     <button type="button" id="dcTaxReset" class="btn">Reset</button>
                     <button type="button" id="dcTaxRefresh" class="btn">Refresh</button>
-                    <button type="button" id="dcTaxExport" class="btn">Export Excel</button>
+                    <button type="button" id="dcTaxExport" class="btn">Export</button>
                 </div>
             </div>
 
@@ -890,13 +1063,13 @@ body{visibility:hidden}
                     <button type="button" id="dcConcApply" class="btn primary">Apply Filter</button>
                     <button type="button" id="dcConcReset" class="btn">Reset</button>
                     <button type="button" id="dcConcRefresh" class="btn">Refresh</button>
-                    <button type="button" id="dcConcExport" class="btn">Export Excel</button>
+                    <button type="button" id="dcConcExport" class="btn">Export</button>
                 </div>
             </div>
 
             <div class="dc-charts">
                 <div class="dc-chart-card wide">
-                    <div class="dc-chart-title">Where the money sits</div>
+                    <div class="dc-chart-title">Where the Money sits</div>
                     <div class="dc-chart-sub">AMC &rarr; category &rarr; fund. Click a block to zoom in, use the path bar to zoom out.</div>
                     <div id="dcConcChTree" class="dc-chart tall"></div>
                 </div>
@@ -932,10 +1105,10 @@ body{visibility:hidden}
                 </div>
                 <div id="dcConcDrillAlerts" class="dc-drill-alerts"></div>
                 <div class="dc-charts">
-                    <div class="dc-chart-card"><div class="dc-chart-title">By fund</div><div id="dcConcChDFund" class="dc-chart"></div></div>
+                    <div class="dc-chart-card"><div class="dc-chart-title">By Fund</div><div id="dcConcChDFund" class="dc-chart"></div></div>
                     <div class="dc-chart-card"><div class="dc-chart-title">By AMC</div><div id="dcConcChDAmc" class="dc-chart"></div></div>
-                    <div class="dc-chart-card"><div class="dc-chart-title">By category</div><div id="dcConcChDCat" class="dc-chart"></div></div>
-                    <div class="dc-chart-card"><div class="dc-chart-title">Look-through mix</div><div id="dcConcChDAlloc" class="dc-chart"></div></div>
+                    <div class="dc-chart-card"><div class="dc-chart-title">By Category</div><div id="dcConcChDCat" class="dc-chart"></div></div>
+                    <div class="dc-chart-card"><div class="dc-chart-title">Look-through Mix</div><div id="dcConcChDAlloc" class="dc-chart"></div></div>
                 </div>
             </div>
 
@@ -1058,7 +1231,7 @@ body{visibility:hidden}
                     <button type="button" id="dcOvlApply" class="btn primary">Apply Filter</button>
                     <button type="button" id="dcOvlReset" class="btn">Reset</button>
                     <button type="button" id="dcOvlRefresh" class="btn">Refresh</button>
-                    <button type="button" id="dcOvlExport" class="btn">Export Excel</button>
+                    <button type="button" id="dcOvlExport" class="btn">Export</button>
                 </div>
             </div>
 
@@ -1232,7 +1405,7 @@ body{visibility:hidden}
                     <button type="button" id="dcPbApply" class="btn primary">Apply Filter</button>
                     <button type="button" id="dcPbReset" class="btn">Reset</button>
                     <button type="button" id="dcPbRefresh" class="btn">Refresh</button>
-                    <button type="button" id="dcPbExport" class="btn">Export Excel</button>
+                    <button type="button" id="dcPbExport" class="btn">Export</button>
                 </div>
             </div>
 
@@ -1243,7 +1416,7 @@ body{visibility:hidden}
                     <div id="dcPbChArn" class="dc-chart"></div>
                 </div>
                 <div class="dc-chart-card">
-                    <div class="dc-chart-title">Where the money sits</div>
+                    <div class="dc-chart-title">Where the Money sits</div>
                     <div class="dc-chart-sub">Broker group &rarr; plan &rarr; AMC. Click a slice to zoom in.</div>
                     <div id="dcPbChSun" class="dc-chart"></div>
                 </div>
@@ -1407,34 +1580,34 @@ body{visibility:hidden}
                     <button type="button" id="dcDmApply" class="btn primary">Apply Filter</button>
                     <button type="button" id="dcDmReset" class="btn">Reset</button>
                     <button type="button" id="dcDmRefresh" class="btn">Refresh</button>
-                    <button type="button" id="dcDmExport" class="btn">Export Excel</button>
+                    <button type="button" id="dcDmExport" class="btn">Export</button>
                 </div>
             </div>
 
             <div class="dc-charts">
                 <div class="dc-chart-card">
-                    <div class="dc-chart-title">Time since last transaction</div>
+                    <div class="dc-chart-title">Time since Last Transaction</div>
                     <div class="dc-chart-sub">Clients by inactivity. Click a bar to list that group and anything older.</div>
                     <div id="dcDmChBuckets" class="dc-chart"></div>
                 </div>
                 <div class="dc-chart-card">
-                    <div class="dc-chart-title">Alerts by type</div>
+                    <div class="dc-chart-title">Alerts by Type</div>
                     <div class="dc-chart-sub">Click a bar to filter the table below.</div>
                     <div id="dcDmChRules" class="dc-chart"></div>
                 </div>
                 <div class="dc-chart-card wide">
-                    <div class="dc-chart-title">Money at rest</div>
+                    <div class="dc-chart-title">Money at Rest</div>
                     <div class="dc-chart-sub">Each dot is a client with holdings: months since the last transaction against portfolio value (log scale). Colour is the return, red below invested. Click a dot to open the client.</div>
                     <div id="dcDmChMap" class="dc-chart tall"></div>
                 </div>
                 <div class="dc-chart-card">
-                    <div class="dc-chart-title">Return against inactivity</div>
+                    <div class="dc-chart-title">Return against Inactivity</div>
                     <div class="dc-chart-sub">The shaded corner is clients who are both inactive and underwater. Dot size is portfolio value.</div>
                     <div id="dcDmChRet" class="dc-chart"></div>
                 </div>
                 <div class="dc-chart-card">
-                    <div class="dc-chart-title">Money in and out, by month</div>
-                    <div class="dc-chart-sub">Purchases and redemptions of the clients listed, last 24 months.</div>
+                    <div class="dc-chart-title">Investment Flow</div>
+                    <div class="dc-chart-sub">Purchases and redemptions for last 60 months.</div>
                     <div id="dcDmChFlows" class="dc-chart"></div>
                 </div>
             </div>
@@ -1511,7 +1684,7 @@ body{visibility:hidden}
         <div id="dcTool_client360" class="dc-tool d-none">
             <button type="button" class="dc-back"><i class="fa-solid fa-arrow-left"></i> Analytics & Decision Centre</button>
             <div class="dc-head">
-                <h2>Client 360</h2>
+                <h2>OneViéw</h2>
                 <p class="dc-sub">Everything about one client or family on one page. Hover and zoom the charts, drag the range slider under the value history, and click a bubble to jump to that fund.</p>
             </div>
 
@@ -1531,30 +1704,34 @@ body{visibility:hidden}
                 </div>
             </div>
 
+            <div id="c3Loading" class="admin-loading-state" style="display:none;min-height:50vh">
+              <div class="admin-loading-card">Preparing 360 view of your mutual fund portfolio...</div>
+            </div>
+
             <div id="dcC3Empty" class="dc-empty">Search for a client or family above to open their 360 view.</div>
 
             <div id="dcC3Body" class="d-none">
                 <div id="dcC3Profile" class="dc-c3-profile"></div>
                 <div id="dcC3Summary" class="dc-summary"></div>
 
-                <div class="dc-chart-title dc-c3-h">Health check</div>
+                <div class="dc-chart-title dc-c3-h">Health Check</div>
                 <div class="dc-chart-sub">The same rules as Concentration, Overlap, Plan &amp; Broker, Dormant and Tax-Gain Harvesting, at their default thresholds.</div>
                 <div id="dcC3Signals" class="dc-c3-signals"></div>
 
                 <div class="dc-charts">
                     <div class="dc-chart-card wide">
-                        <div class="dc-chart-title">Portfolio growth</div>
+                        <div class="dc-chart-title">Portfolio Growth</div>
                         <div class="dc-chart-sub">Month-end value of the lots held then (units &times; NAV) against what those lots cost. The last point equals the cards above. Drag the slider below to zoom.</div>
                         <div id="dcC3ChTime" class="dc-chart tall"></div>
                         <div id="dcC3TimeNote" class="dc-chart-sub"></div>
                     </div>
                     <div class="dc-chart-card">
-                        <div class="dc-chart-title">Where the money sits</div>
+                        <div class="dc-chart-title">Where the Money sits</div>
                         <div class="dc-chart-sub">Asset class &rarr; category &rarr; fund. Click a slice to zoom in.</div>
                         <div id="dcC3ChAlloc" class="dc-chart"></div>
                     </div>
                     <div class="dc-chart-card">
-                        <div class="dc-chart-title">Look-through mix</div>
+                        <div class="dc-chart-title">Look-through Mix</div>
                         <div class="dc-chart-sub">What the funds hold: asset classes, and equity by market cap.</div>
                         <div id="dcC3ChMix" class="dc-chart"></div>
                     </div>
@@ -1564,12 +1741,12 @@ body{visibility:hidden}
                         <div id="dcC3ChBubble" class="dc-chart"></div>
                     </div>
                     <div class="dc-chart-card">
-                        <div class="dc-chart-title">Money in and out, by month</div>
-                        <div class="dc-chart-sub">Cost of lots bought above the line, redemption proceeds below. Last 5 years.</div>
+                        <div class="dc-chart-title">Investment Flow</div>
+                        <div class="dc-chart-sub">Purchases and redemptions for last 60 months.</div>
                         <div id="dcC3ChFlows" class="dc-chart"></div>
                     </div>
                     <div class="dc-chart-card wide">
-                        <div class="dc-chart-title">Realised gains by financial year</div>
+                        <div class="dc-chart-title">Realised Gains/Losses by Financial Year</div>
                         <div class="dc-chart-sub">Long term, short term and other asset classes, using your holding-period rules.</div>
                         <div id="dcC3ChFy" class="dc-chart"></div>
                     </div>
@@ -1726,7 +1903,7 @@ body{visibility:hidden}
                     <button type="button" id="dcSwBuild" class="btn primary">Build Plan</button>
                     <button type="button" id="dcSwApply" class="btn">Apply Filter</button>
                     <button type="button" id="dcSwReset" class="btn">Reset</button>
-                    <button type="button" id="dcSwExport" class="btn">Export Excel</button>
+                    <button type="button" id="dcSwExport" class="btn">Export</button>
                 </div>
             </div>
 
@@ -1943,30 +2120,18 @@ body{visibility:hidden}
 </div>
 
 <div class="tab-panel" id="tab-transactions">
-    <div class="card">
-        <h3 class="page-title">
-            Holdings <span>| Redemption Planner</span>
-        </h3>
-        <div class="download-icons">
-            <span class="expand-all" title="Expand All" onclick="toggleExpandAll('transactionContainer')">⤢</span>
-            <img src="static/images/icons/pdf.png"
-                id="txnPDF"
-                class="download-icon"
-                title="Download PDF"
-                onclick="downloadTxnPDF()">
-            <img src="static/images/icons/xls.png" 
-                id="txnExcel"
-                class="download-icon"
-                title="Download Excel"
-                onclick="downloadTxnExcel()">
-        </div>
-        <div id="txnSummaryTop"></div>
-        <div id="transactionContainer"></div>
-    </div>
+    <div id="c360Host"></div>
+
+    <!-- Old Redemption Planner, kept hidden until the new view is signed off -->
+    <div id="transactionContainer" style="display:none"></div>
+    <div id="txnSummaryTop" style="display:none"></div>
 </div>
 </div>
 
 <script>
+
+
+
 window.txnCache = window.txnCache || {};
 window.currentTxnKey = window.currentTxnKey || null;
 
@@ -1988,6 +2153,7 @@ let adminSessionUser = null;
 let USER_INDEX = null;
 let ADMIN_CLIENTS = [];
 let FAMILYUSER = null;
+let FAMILY_TAB = "overview";
 let SESSION_USER = null;   // who logged in
 let VIEW_USER = null;      // whose dashboard is currently shown
 let PAN_MAP = {};
@@ -2154,23 +2320,13 @@ async function loadUserIndex(){
 
   (payload.users || []).forEach(user => {
 
-    const type = (user.type || "").toLowerCase();
+    const type = (user.client_type || user.type || "").toLowerCase();
+    const pans = (user.pans || []).filter(Boolean);
 
-    if (type === "admin" || type === "family") {
-      return;
-    }
+    if (type === "admin" || type === "family") return;
+    if (pans.length !== 1) return;          // only single-PAN (individual) logins
 
-    (user.pans || []).forEach(pan => {
-
-      if (pan) {
-
-        const normalizedPan = String(pan)
-          .trim()
-          .toUpperCase();
-
-        PAN_MAP[normalizedPan] = user.login;
-      }
-    });
+    PAN_MAP[String(pans[0]).trim().toUpperCase()] = user.login;
   });
 
 }
@@ -2519,6 +2675,7 @@ headers.push(th.innerText.trim());
 const body = [];
 table.querySelectorAll("tbody tr").forEach(tr=>{
 
+if (tr.classList.contains('perf-detail')) return;
 if(tr.style.display === "none") return;
 
 const row = [];
@@ -2740,6 +2897,7 @@ doc.save(`PAN_Summary_${new Date().toISOString().slice(0,10)}.pdf`);
 
 async function downloadPrefPDF(){
 
+    
 const { jsPDF } = window.jspdf;
 
 const doc = new jsPDF({
@@ -2758,7 +2916,7 @@ headers.push(th.innerText.trim());
 
 const body = [];
 table.querySelectorAll("tbody tr").forEach(tr=>{
-
+if (tr.classList.contains('perf-detail')) return;
 if(tr.style.display==="none") return;
 
 const row=[];
@@ -2959,7 +3117,7 @@ headers.push(th.innerText.trim());
 
 const body = [];
 table.querySelectorAll("tbody tr").forEach(tr=>{
-
+if (tr.classList.contains('perf-detail')) return;
 if(tr.style.display === "none") return;
 
 const row = [];
@@ -3387,7 +3545,7 @@ headers.push(th.innerText.trim());
 // ---------- BODY ----------
 const body=[];
 table.querySelectorAll("tbody tr").forEach(tr=>{
-
+if (tr.classList.contains('perf-detail')) return;
 if(tr.style.display==="none") return;
 
 const row=[];
@@ -3448,6 +3606,7 @@ headers.push(th.innerText.trim());
 
 const body = [];
 table.querySelectorAll("tbody tr").forEach(tr=>{
+if (tr.classList.contains('perf-detail')) return;
 if(tr.style.display === "none") return;
 
 const row = [];
@@ -3500,7 +3659,7 @@ headers.push(th.innerText.trim());
 // ---------- BODY ----------
 const body = [];
 table.querySelectorAll("tbody tr").forEach(tr=>{
-
+if (tr.classList.contains('perf-detail')) return;
 if(tr.style.display === "none") return;
 
 const row = [];
@@ -4565,7 +4724,6 @@ async function openAdminClient(login) {
   if (!adminSessionUser) adminSessionUser = currentUser;
 
   const searchDetails = document.getElementById("adminClientSearchDetails");
-
   if (searchDetails) {
     searchDetails.removeAttribute("open");
   }
@@ -4579,17 +4737,19 @@ async function openAdminClient(login) {
   document.getElementById("userTabs").style.display = "flex";
   document.getElementById("backToFamily").style.display = "inline-flex";
 
+  const c360Tab = document.querySelector('[data-tab="transactions"]');
+
   if (pans.length === 1) {
     singlePanMode = true;
     activePan = pans[0];
     localStorage.setItem("activePan", activePan);
-    document.querySelector('[data-tab="transactions"]').style.display = "";
   } else {
     singlePanMode = false;
     activePan = null;
     localStorage.removeItem("activePan");
-    document.querySelector('[data-tab="transactions"]').style.display = "none";
   }
+
+  if (c360Tab) c360Tab.style.display = "";   // visible for single-PAN and family logins
 
   await loadUser(login);
 
@@ -4610,48 +4770,54 @@ function openAdminCas() {
   showAdminPanel("cas");
 }
 
-function logout(){
+async function logout() {
+  // 1. End the server session (change the URL to your real logout route)
+  try {
+    await fetch("/api/logout", { method: "POST", credentials: "same-origin", cache: "no-store" });
+  } catch (e) { /* continue clearing client state even if the call fails */ }
 
-  localStorage.removeItem("loggedUser");
-  localStorage.removeItem("activePan");
+  // 2. Clear browser storage
+  ["loggedUser", "activePan"].forEach(function (k) { localStorage.removeItem(k); });
+  // add any other keys you set, e.g. last opened client or saved Client 360 filters
+  try { sessionStorage.clear(); } catch (e) {}
 
+  // 3. Clear in-memory state
   currentUser = null;
   activePan = null;
   singlePanMode = false;
   isAdmin = false;
   adminSessionUser = null;
+  if (typeof c3 !== "undefined" && c3) {   // Client 360 state: use your real object(s)
+    c3.data = null;
+  }
 
-  document.getElementById("app").style.display = "none";
-  document.getElementById("loginPage").style.display = "flex";
-
-  document.getElementById("login_id").value = "";
-  document.getElementById("password").value = "";
-
-  document.getElementById("logoutBtn").style.display = "none";
-  document.getElementById("backToFamily").style.display = "none";
-
-  const header = document.getElementById("clientNameHeader");
-  if(header) header.textContent = "";
-
-  const clientName = document.getElementById("clientName");
-  if(clientName) clientName.textContent = "";
-
-  document.getElementById("adminTabs").style.display = "none";
-  document.getElementById("admin-overview").style.display = "none";
-  document.getElementById("admin-clients").style.display = "none";
-
-  document.getElementById("userTabs").style.display = "flex";
-
-  document.querySelectorAll("#userTabs .tab").forEach(t => t.classList.remove("active"));
-  document.querySelector('[data-tab="overview"]').classList.add("active");
-
-  document.querySelectorAll('[id^="tab-"]').forEach(p => {
-    p.classList.remove("active");
-    p.style.display = "none";
+  // 4. Release charts and empty rendered containers that may hold client data
+  document.querySelectorAll(".js-plotly-plot").forEach(function (el) {
+    try { Plotly.purge(el); } catch (e) {}
   });
+  document.querySelectorAll('[id^="tab-"]').forEach(function (p) { p.innerHTML = p.id === "tab-overview" ? p.innerHTML : ""; });
 
-  document.getElementById("tab-overview").classList.add("active");
-  document.getElementById("tab-overview").style.display = "block";
+  // 5. Reset the visible shell
+  var show = function (id, d) { var el = document.getElementById(id); if (el) el.style.display = d; };
+  var text = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+
+  show("app", "none");
+  show("loginPage", "flex");
+  show("logoutBtn", "none");
+  show("backToFamily", "none");
+  show("adminTabs", "none");
+  show("admin-overview", "none");
+  show("admin-clients", "none");
+  show("userTabs", "flex");
+  text("clientNameHeader", "");
+  text("clientName", "");
+
+  var li = document.getElementById("login_id"), pw = document.getElementById("password");
+  if (li) li.value = "";
+  if (pw) pw.value = "";
+
+  // 6. Full reload: wipes anything left in JS memory and the DOM, and defeats bfcache restores
+  location.replace(location.pathname);
 }
 
 
@@ -4735,15 +4901,16 @@ function renderLoadedUser(login){
 
       document.querySelector('[data-tab="holdings"]').style.display = "none";
       document.getElementById("tab-holdings").style.display = "none";
-      document.querySelector('[data-tab="transactions"]').style.display = "";
     } else {
       singlePanMode = false;
       activePan = null;
 
       document.querySelector('[data-tab="holdings"]').style.display = "";
       document.getElementById("tab-holdings").style.display = "none";
-      document.querySelector('[data-tab="transactions"]').style.display = "none";
     }
+
+    const c360Tab = document.querySelector('[data-tab="transactions"]');
+    if (c360Tab) c360Tab.style.display = "";
 
     document.getElementById("clientNameHeader").textContent = d.label || user.name || login;
 
@@ -4852,16 +5019,13 @@ function showPanSummary(){
 
 document.querySelector('[data-tab="holdings"]').style.display="";
 document.getElementById("tab-holdings").style.display="";
-document.querySelector('[data-tab="transactions"]').style.display="none";
+document.querySelector('[data-tab="transactions"]').style.display="";
 
 }
 
 async function openClientDashboard(pan) {
 
-  pan = String(pan)
-    .trim()
-    .toUpperCase()
-    .replace(/\s+/g, "");
+  pan = String(pan).trim().toUpperCase().replace(/\s+/g, "");
 
   await loadUserIndex();
 
@@ -4874,9 +5038,10 @@ async function openClientDashboard(pan) {
     return;
   }
 
-  // Preserve parent family login before switching
+  // Preserve parent family login and the tab we were on (e.g. Clanview)
   if (!singlePanMode) {
     FAMILYUSER = currentUser;
+    FAMILY_TAB = document.querySelector("#userTabs .tab.active")?.dataset.tab || "overview";
   }
 
   const rec = await getUserIndexRecord(login);
@@ -5362,12 +5527,13 @@ alert("Open client drilldown: "+pan);
 }
 
 async function backToFamily() {
-  if (adminSessionUser) {
+  if (adminSessionUser && !(singlePanMode && FAMILYUSER)) {
     currentUser = adminSessionUser;
     isAdmin = true;
     singlePanMode = false;
     activePan = null;
     activeData = null;
+    FAMILYUSER = null;
 
     localStorage.removeItem("activePan");
 
@@ -5396,12 +5562,69 @@ async function backToFamily() {
     return;
   }
 
+  const familyLogin = FAMILYUSER || currentUser;
+  const tab = FAMILY_TAB || "overview";
+
+  FAMILYUSER = null;                       // we are at family level again
   activePan = null;
   singlePanMode = false;
   localStorage.removeItem("activePan");
   document.getElementById("backToFamily").style.display = "none";
-  loadUser(FAMILYUSER || currentUser);
+
+  await loadUser(familyLogin);
+
+  if (tab !== "overview") {
+    document.querySelector(`#userTabs .tab[data-tab="${tab}"]`)?.click();
+  }
   window.scrollTo(0, 0);
+}
+
+const perfDetailCache = {};
+let perfShowSold = false;
+
+function pdDate(iso) { if (!iso) return '-'; return new Date(iso + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }); }
+function pdNum(v, dp) { return v == null ? '-' : Number(v).toLocaleString('en-IN', { minimumFractionDigits: dp, maximumFractionDigits: dp }); }
+function pdMoney(v) { return v == null ? '-' : formatCurrency(v); }
+function pdCls(v) { return v == null ? '' : (v < 0 ? ' class="neg"' : ''); }
+
+function perfDetailHtml(d) {
+    var open = (d.open || []).map(function (l) {
+        return '<tr><td>' + pdDate(l.buy_date) + '</td><td>' + (l.folio || '') + '</td><td>' + pdNum(l.units, 3) + '</td><td>' + pdNum(l.buy_nav, 4) +
+            '</td><td>' + pdMoney(l.cost) + '</td><td>' + pdMoney(l.value) + '</td><td' + pdCls(l.gain) + '>' + pdMoney(l.gain) +
+            '</td><td' + pdCls(l.ret) + '>' + (l.ret == null ? '-' : pdNum(l.ret, 2) + '%') + '</td><td>' + l.days + '</td></tr>';
+    }).join('') || '<tr><td colspan="9">No open lots.</td></tr>';
+    var html = '<div class="perf-sub-title">Open lots</div><div class="perf-sub-scroll"><table class="perf-sub"><thead><tr><th>Buy date</th><th>Folio</th><th>Units</th><th>Buy NAV</th><th>Cost</th><th>Value</th><th>Gain</th><th>Return</th><th>Days</th></tr></thead><tbody>' + open + '</tbody></table></div>';
+    if (perfShowSold) {
+        var sold = (d.sold || []).map(function (l) {
+            return '<tr><td>' + pdDate(l.buy_date) + '</td><td>' + pdDate(l.sell_date) + '</td><td>' + (l.folio || '') + '</td><td>' + pdNum(l.units, 3) +
+                '</td><td>' + pdNum(l.buy_nav, 4) + '</td><td>' + pdNum(l.sell_nav, 4) + '</td><td>' + pdMoney(l.cost) + '</td><td>' + pdMoney(l.proceeds) +
+                '</td><td' + pdCls(l.gain) + '>' + pdMoney(l.gain) + '</td><td>' + l.days + '</td></tr>';
+        }).join('') || '<tr><td colspan="10">No sold lots.</td></tr>';
+        html += '<div class="perf-sub-title">Sold lots</div><div class="perf-sub-scroll"><table class="perf-sub"><thead><tr><th>Buy date</th><th>Sell date</th><th>Folio</th><th>Units</th><th>Buy NAV</th><th>Sell NAV</th><th>Cost</th><th>Proceeds</th><th>Gain</th><th>Days</th></tr></thead><tbody>' + sold + '</tbody></table></div>';
+    }
+    var tx = (d.txns || []).map(function (t) {
+        return '<tr><td>' + pdDate(t.date) + '</td><td>' + (t.folio || '') + '</td><td>' + t.type + '</td><td>' + (t.units == null ? '-' : pdNum(t.units, 3)) +
+            '</td><td>' + (t.price == null ? '-' : pdNum(t.price, 4)) + '</td><td>' + pdMoney(t.amount) + '</td></tr>';
+    }).join('');
+    html += '<details class="perf-tx"><summary>Transactions (' + (d.txns || []).length + ')</summary><div class="perf-sub-scroll"><table class="perf-sub"><thead><tr><th>Date</th><th>Folio</th><th>Type</th><th>Units</th><th>Price</th><th>Amount</th></tr></thead><tbody>' + tx + '</tbody></table></div></details>';
+    return html;
+}
+
+function togglePerfDetail(tr, stratKey) {
+    var next = tr.nextElementSibling;
+    if (next && next.classList.contains('perf-detail')) { next.classList.toggle('closed'); tr.classList.toggle('perf-open'); return; }
+    var row = document.createElement('tr');
+    row.className = 'perf-detail'; row.dataset.parent = stratKey;
+    row.innerHTML = '<td colspan="8"><div class="perf-detail-box">Loading...</div></td>';
+    tr.after(row); tr.classList.add('perf-open');
+    var key = tr.dataset.pan + '|' + tr.dataset.isin;
+    var p = perfDetailCache[key] ? Promise.resolve(perfDetailCache[key]) :
+        fetch('/api/fund-detail?pan=' + encodeURIComponent(tr.dataset.pan) + '&isin=' + encodeURIComponent(tr.dataset.isin), { credentials: 'same-origin' })
+            .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Failed'); return j; }); });
+    p.then(function (d) {
+        perfDetailCache[key] = d; row._data = d;
+        row.querySelector('.perf-detail-box').innerHTML = perfDetailHtml(d);
+    }).catch(function (e) { row.querySelector('.perf-detail-box').textContent = 'Could not load: ' + e.message; });
 }
 
 function renderPerfGrouped(fundsOverride){
@@ -5416,6 +5639,17 @@ data.perfStrat || [];
 
 const container=document.getElementById("perfContainer");
 container.innerHTML="";
+
+const bar = document.createElement("div");
+bar.className = "perf-bar";
+bar.innerHTML = `<label class="txn-switch"><input type="checkbox" id="perfSoldToggle" ${perfShowSold ? "checked" : ""}><span class="slider"></span><span class="switch-label">Show sold lots</span></label>`;
+container.appendChild(bar);
+bar.querySelector("input").addEventListener("change", function () {
+  perfShowSold = this.checked;
+  document.querySelectorAll("#perfContainer .perf-detail").forEach(function (r) {
+    if (r._data) r.querySelector(".perf-detail-box").innerHTML = perfDetailHtml(r._data);
+  });
+});
 
 const table=document.createElement("table");
 
@@ -5517,9 +5751,11 @@ sortCategoryKeys(Object.keys(catMap))
       tr.classList.add("level-3");
       tr.dataset.parent = stratKey;
       tr.style.display = "none";
+      tr.dataset.pan = f.pan;
+      tr.dataset.isin = f.isin;
 
       tr.innerHTML = `
-        <td style="padding-left:40px">${f.fund_display}</td>
+        <td style="padding-left:40px"><span class="perf-arrow">&#9656;</span> ${f.fund_display}</td>
         <td></td>
         <td>${formatCurrency(f.invested)}</td>
         <td>${formatCurrency(f.current_value)}</td>
@@ -5528,7 +5764,7 @@ sortCategoryKeys(Object.keys(catMap))
         <td>${formatPct(f.xirr_existing)}</td>
         <td>${formatPct(f.xirr_entire)}</td>
       `;
-
+      tr.querySelector(".perf-arrow").addEventListener("click", function (e) { e.stopPropagation(); togglePerfDetail(tr, stratKey); });
       tbody.appendChild(tr);
     });
   });
@@ -6259,29 +6495,27 @@ const d = getActiveData();
 
 if(d.panSummary && d.panSummary.length === 1){
 
-/* Individual login */
-singlePanMode = true;
-activePan = d.panSummary[0].pan;
+  /* Individual login */
+  singlePanMode = true;
+  activePan = d.panSummary[0].pan;
 
-/* hide holdings */
-document.querySelector('[data-tab="holdings"]').style.display="none";
-document.getElementById("tab-holdings").style.display="none";
-
-/* show transactions */
-document.querySelector('[data-tab="transactions"]').style.display="";
+  /* hide holdings */
+  document.querySelector('[data-tab="holdings"]').style.display="none";
+  document.getElementById("tab-holdings").style.display="none";
 
 }else{
 
 /* family login */
-singlePanMode = false;
-activePan = null;
+  singlePanMode = false;
+  activePan = null;
 
-document.querySelector('[data-tab="holdings"]').style.display="";
-document.getElementById("tab-holdings").style.display="";
-
-document.querySelector('[data-tab="transactions"]').style.display="none";
-
+  document.querySelector('[data-tab="holdings"]').style.display="";
+  document.getElementById("tab-holdings").style.display="";
 }
+
+const c360Tab = document.querySelector('[data-tab="transactions"]');
+  if (c360Tab) c360Tab.style.display = "";
+
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -6355,8 +6589,8 @@ document.querySelectorAll("#userTabs .tab").forEach(btn => {
       }
     }
 
-    if(btn.dataset.tab === "transactions"){
-      loadTransactionView();
+    if (btn.dataset.tab === "transactions") {
+        openEntityClient360();
     }
   };
 });
@@ -6996,7 +7230,12 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
     const msg = (err && err.message) || "Something went wrong.";
     if (err && (err.status === 422 || err.status === 409)) {
       const items = msg.split(/;\s*/).filter(Boolean);
-      clAlert(err.status === 409 ? "Duplicate PAN found:" : `Please fix ${items.length} issue(s):`);
+      clAlert(
+        err.status === 409
+          ? "Duplicate found. Please fix"
+          : `Please fix ${items.length} issue${items.length > 1 ? "s" : ""}`,
+        "error"
+      );
       const ul = document.createElement("ul");
       ul.style.cssText = "margin:8px 0 0 18px;text-align:left";
       items.forEach(t => { const li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
@@ -7129,6 +7368,7 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
   clEl("clSaveBtn")?.addEventListener("click", async () => {
     clClearAlert();
     const body = clGetForm();
+    body.loginid = (body.loginid || "").trim().toLowerCase();
     const errs = clCheck(body);
     if (errs.length) {
       const e = new Error(errs.join("; ")); e.status = 422;
@@ -7207,6 +7447,67 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
 })();
 </script>
 
+<script>
+    var c360Pan = null;
+    var c360Tool = null;
+
+    function c360FindTool() {
+        if (c360Tool) return c360Tool;
+        c360Tool = document.querySelector('#dcRoot .dc-tool[id$="client360"]');
+        return c360Tool;
+    }
+
+    function openEntityClient360() {
+        var tool = c360FindTool();
+        var host = document.getElementById('c360Host');
+        if (!tool || !host) return;
+
+        var d = getActiveData();
+        var pans = activePan
+            ? [activePan]
+            : ((d && d.panSummary) || []).map(function (p) { return p.pan; }).filter(Boolean);
+        if (!pans.length) return;
+
+        if (tool.parentNode !== host) {
+            tool._home = tool.parentNode; tool._next = tool.nextSibling;
+            host.appendChild(tool);
+        }
+        tool.classList.remove('d-none');
+        tool.classList.add('c3-embed');
+        tool.querySelectorAll('.dc-c3-h').forEach(function (h) {
+            var t = h.textContent.trim().toLowerCase();
+            if (t !== 'health check' && t !== 'holdings' && t !== 'transactions') return;
+            var n = h;
+            while (n) {
+                n.setAttribute('data-c3-hidden', '1'); n.style.display = 'none';
+                n = n.nextElementSibling;
+                if (!n || n.classList.contains('dc-c3-h') || n.classList.contains('dc-charts') || n.id === 'dcC3SipWrap') break;
+            }
+        });
+
+        var key = currentUser + '|' + pans.join(',');
+        if (c360Pan !== key && window.c3OpenExternal) {
+            c360Pan = key;
+            var label = (d && d.label) ||
+                (document.getElementById('clientNameHeader') || {}).textContent || pans[0];
+            window.c3OpenExternal(label, pans.slice(0, 12));
+        }
+    }
+
+    window.c360Restore = function () {
+        var tool = c360Tool;
+        if (!tool || !tool._home || tool.parentNode === tool._home) return;
+        tool.querySelectorAll('[data-c3-hidden]').forEach(function (n) { n.style.display = ''; n.removeAttribute('data-c3-hidden'); });
+        tool.classList.remove('c3-embed');
+        tool.classList.add('d-none');
+        tool._home.insertBefore(tool, tool._next && tool._next.parentNode === tool._home ? tool._next : null);
+        c360Pan = null;
+    };
+
+    document.addEventListener('click', function (e) {
+        if (e.target.closest('[data-dc-tool="client360"]')) window.c360Restore();
+    }, true);
+</script>
 
 <script>
 (function () {
@@ -9208,7 +9509,7 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
                 if (!sev) return;
                 alerts.push({ ek: 'FIRM', entity: 'Firm (all clients)', rule: 'aum', ruleLabel: CONC_RULE.aum.label,
                               sev: sev, pct: pct, value: v, total: conc.firmTotal, warn: f.th.aum.warn, high: f.th.aum.high,
-                              detail: (m.fund || isin) + ' \u00B7 fund size \u20B9' + nf0.format(m.size) + ' cr' });
+                              detail: (m.fund || isin) + ' \u00B7 fund size \u20B9' + nf0.format(m.size) + ' Crore' });
             });
         }
         conc.ents = list;
@@ -9417,11 +9718,26 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
 
         // look-through asset mix
         var laKeys = Object.keys(la).filter(function (k) { return la[k] > 0; });
+        var laTotal = laKeys.reduce(function (s, k) { return s + la[k]; }, 0);
+
         concPlot(P, 'dcConcChAlloc', [{
-            type: 'pie', hole: 0.55, labels: laKeys, values: laKeys.map(function (k) { return la[k]; }), sort: false,
-            textinfo: 'label+percent',
-            hovertemplate: '%{label}<br>\u20B9%{value:,.0f}<br>%{percent}<extra></extra>'
-        }], { showlegend: false });
+            type: 'pie', 
+            hole: 0.55, 
+            sort: true,
+            labels: laKeys.map(function (k) {
+                return k + '  \u00B7  ' + (laTotal ? (la[k] / laTotal * 100).toFixed(1) : '0.0') + '%';
+            }),
+            values: laKeys.map(function (k) { return la[k]; }),
+            customdata: laKeys,
+            textinfo: 'none',
+            hovertemplate: '%{customdata}<br>\u20B9%{value:,.0f}<br>%{percent}<extra></extra>',
+            showlegend: true,
+            domain: { x: [0.36, 0.86], y: [0, 1] }
+        }], {
+            showlegend: true,
+            legend: { orientation: 'v', x: 0, xanchor: 'left', y: 0.5, yanchor: 'middle', font: { size: 11 } },
+            margin: { l: 10, r: 10, t: 10, b: 10 }
+        });
 
         // top funds
         var top = Object.keys(fundTot).map(function (i) { return { i: i, v: fundTot[i] }; })
@@ -9474,7 +9790,7 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
         var shown = fs.slice(0, 8), rest = fs.slice(8).reduce(function (s, x) { return s + x.v; }, 0);
         if (rest > 0) shown.push({ n: 'Other funds', v: rest });
         concPlot(P, 'dcConcChDFund', [{
-            type: 'pie', hole: 0.5, sort: false, labels: shown.map(function (x) { return x.n; }),
+            type: 'pie', hole: 0.5, sort: true, labels: shown.map(function (x) { return x.n; }),
             values: shown.map(function (x) { return x.v; }), textinfo: 'percent',
             hovertemplate: '%{label}<br>\u20B9%{value:,.0f}<br>%{percent}<extra></extra>'
         }], { legend: { orientation: 'v', font: { size: 11 } } });
@@ -9498,7 +9814,7 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
         bars('dcConcChDAmc', e.byAmc, 'amc');
         bars('dcConcChDCat', e.byCat, 'cat');
 
-        // look-through mix: two stacked bars
+        // look-through Mix: two stacked bars
         var rowA = 'Asset mix<br>(% of portfolio)', rowB = 'Equity by market cap<br>(% of equity)';
         var eqTot = e.cap.Large + e.cap.Mid + e.cap.Small + e.cap.Micro;
         var colors = { Equity: '#2563eb', Bond: '#0d9488', Cash: '#94a3b8', Commodity: '#f59e0b', Other: '#a855f7',
@@ -9967,8 +10283,11 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
                 { type: 'bar', orientation: 'h', name: 'Below warning', y: cy, x: cats.map(function (x) { return x.d.low; }), marker: { color: '#93c5fd' } },
                 { type: 'bar', orientation: 'h', name: 'Warning', y: cy, x: cats.map(function (x) { return x.d.warn; }), marker: { color: '#f59e0b' } },
                 { type: 'bar', orientation: 'h', name: 'High', y: cy, x: cats.map(function (x) { return x.d.high; }), marker: { color: '#dc2626' } }
-            ], { barmode: 'stack', margin: { l: 10, r: 10, t: 10, b: 40 },
-                 yaxis: { autorange: 'reversed', automargin: true }, xaxis: { title: 'Clients' } });
+            ], { barmode: 'stack', 
+                 margin: { l: 10, r: 10, t: 10, b: 40 },
+                 legend: { orientation: 'h', x: 0, y: 1.12, xanchor: 'left', yanchor: 'bottom' },
+                 yaxis: { autorange: 'reversed', automargin: true }, 
+                 xaxis: { title: 'Clients' } });
         }
 
         // funds per client
@@ -10578,8 +10897,12 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
         concPlot(P, 'dcPbChAmc', ['Regular', 'Direct', 'Unknown'].map(function (p) {
             return { type: 'bar', orientation: 'h', name: p, y: topAmc, x: topAmc.map(function (a) { return amc[a][p]; }),
                      marker: { color: PB_COLORS[p] }, hovertemplate: '%{y}<br>' + p + ': \u20B9%{x:,.0f}<extra></extra>' };
-        }), { barmode: 'stack', barnorm: 'percent', margin: { l: 10, r: 10, t: 10, b: 40 },
-              yaxis: { autorange: 'reversed', automargin: true }, xaxis: { title: '% of AMC holdings' } });
+        }), { barmode: 'stack', 
+              barnorm: 'percent', 
+              margin: { l: 10, r: 10, t: 10, b: 40 },
+              legend: { orientation: 'h', x: 0, y: 1.12, xanchor: 'left', yanchor: 'bottom' },
+              yaxis: { autorange: 'reversed', automargin: true }, 
+              xaxis: { title: '% of AMC holdings' } });
 
         if (!pb.brokerCol) {
             concEmptyChart(P, 'dcPbChBroker', 'No broker code column found on rta_transactions.');
@@ -10588,11 +10911,25 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
             PB_SETUPS.forEach(function (s) { sc[s] = 0; });
             ents.forEach(function (e) { sc[e.setup] = (sc[e.setup] || 0) + 1; });
             var labs = PB_SETUPS.filter(function (s) { return sc[s] > 0; });
+            var scTotal = labs.reduce(function (t, s) { return t + sc[s]; }, 0);
+
             concPlot(P, 'dcPbChBroker', [{
-                type: 'pie', hole: 0.55, sort: false, labels: labs, values: labs.map(function (s) { return sc[s]; }),
-                marker: { colors: labs.map(function (s) { return PB_SETUP_COLORS[PB_SETUPS.indexOf(s)]; }) }, textinfo: 'label+value',
-                hovertemplate: '%{label}<br>%{value} clients (%{percent})<extra></extra>'
-            }], { showlegend: false });
+                type: 'pie', hole: 0.55, sort: true,
+                labels: labs.map(function (s) {
+                    return s + '  \u00B7  ' + sc[s] + ' (' + (scTotal ? (sc[s] / scTotal * 100).toFixed(1) : '0.0') + '%)';
+                }),
+                values: labs.map(function (s) { return sc[s]; }),
+                customdata: labs,
+                marker: { colors: labs.map(function (s) { return PB_SETUP_COLORS[PB_SETUPS.indexOf(s)]; }) },
+                textinfo: 'none',
+                hovertemplate: '%{customdata}<br>%{value} clients (%{percent})<extra></extra>',
+                showlegend: true,
+                domain: { x: [0.4, 0.95], y: [0, 1] }
+            }], {
+                showlegend: true,
+                legend: { orientation: 'v', x: 0, xanchor: 'left', y: 0.5, yanchor: 'middle', font: { size: 11 } },
+                margin: { l: 10, r: 10, t: 10, b: 10 }
+            });
         }
     }
 
@@ -10637,7 +10974,7 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
         });
         var ks = Object.keys(g);
         concPlot(P, 'dcPbChDPlan', [{
-            type: 'pie', hole: 0.55, sort: false, labels: ks, values: ks.map(function (k) { return g[k]; }), textinfo: 'label+percent',
+            type: 'pie', hole: 0.55, sort: true, labels: ks, values: ks.map(function (k) { return g[k]; }), textinfo: 'label+percent',
             marker: { colors: ks.map(function (k) { return k === 'Our ARN' ? '#16a34a' : (k === 'Direct plans' ? '#2563eb' : (k === 'No broker code' ? '#94a3b8' : '#f59e0b')); }) },
             hovertemplate: '%{label}<br>\u20B9%{value:,.0f}<br>%{percent}<extra></extra>'
         }], { showlegend: false });
@@ -11133,7 +11470,13 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
                 { type: 'bar', name: 'Redemptions', x: fl.map(function (r) { return r[0]; }), y: fl.map(function (r) { return -r[2]; }),
                   customdata: fl.map(function (r) { return r[2]; }), marker: { color: '#dc2626' },
                   hovertemplate: '%{x}<br>Redemptions \u20B9%{customdata:,.0f}<extra></extra>' }
-            ], { barmode: 'relative', margin: { l: 70, r: 10, t: 10, b: 50 }, yaxis: { title: '\u20B9' }, xaxis: { type: 'category', tickangle: -40 } });
+            ], { barmode: 'relative',
+                 margin: { l: 70, r: 10, t: 10, b: 50 },
+                 legend: { orientation: 'h', x: 0, y: 1.12, xanchor: 'left', yanchor: 'bottom' },
+                 yaxis: { title: '\u20B9' }, 
+                 xaxis: { type: 'category', tickangle: -40}, 
+                 tickfont: { size: 7 }  } 
+                );
         }
         var hs = (e.c.holdings || []).filter(function (h) { return h[2] > 0; })
             .map(function (h) { return { n: dm.names[h[0]] || h[0], v: h[1], r: (h[1] / h[2] - 1) * 100 }; })
@@ -11257,6 +11600,10 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
         onPending: function () {}, onApply: function () {},
         onChoose: function (it) { c3Choose(it); } });
 
+    var C3_NO_CHART = 'Minimum data requirement not met';
+    var C3_NO_DATA  = 'Data is not available on record';
+    function c3Na(fn) { return function (v) { return bad(v) ? C3_NO_DATA : fn(v); }; }
+
     function c3Alert(msg) { var a = $('dcC3Alert'); a.textContent = msg; a.classList.remove('d-none'); }
     function c3ClearAlert() { $('dcC3Alert').classList.add('d-none'); }
 
@@ -11282,28 +11629,52 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
         }
     }
 
-    function c3Open(sel) {
-        c3.sel = sel;
-        c3.expanded = {};
-        c3.loading = true;
-        c3ClearAlert();
-        $('dcC3Empty').classList.remove('d-none');
-        $('dcC3Empty').textContent = 'Loading ' + sel.label + '\u2026 the first load can take a little while.';
-        $('dcC3Body').classList.add('d-none');
-        getJSON(API_C3 + '?pans=' + encodeURIComponent(sel.pans.join(','))).then(function (d) {
-            c3.data = d;
-            if (d.empty) {
-                $('dcC3Empty').textContent = 'No transactions were found for ' + sel.label + '.';
-                return;
-            }
-            $('dcC3Empty').classList.add('d-none');
-            $('dcC3Body').classList.remove('d-none');
-            c3Render();
-        }).catch(function (e) {
-            $('dcC3Empty').textContent = 'Could not load ' + sel.label + '.';
-            c3Alert(e.message);
-        }).then(function () { c3.loading = false; });
+    function c3Busy(on) {
+        var el = document.getElementById('c3Loading');
+        if (el) el.style.display = on ? 'flex' : 'none';
+        var tool = document.getElementById('dcTool_client360');
+        if (tool) tool.classList.toggle('c3-loading', !!on);
     }
+
+    function c3WithTimeout(p, ms) {
+      return Promise.race([
+        p,
+        new Promise(function (_, rej) {
+          setTimeout(function () {
+            rej(new Error('Timed out after ' + (ms / 1000) + 's. Please try again.'));
+          }, ms);
+        })
+      ]);
+    }
+
+    function c3Open(sel) {
+      c3.sel = sel; c3.expanded = {}; c3.loading = true; c3ClearAlert();
+      dcC3Empty.classList.add('d-none'); dcC3Empty.style.display = 'none';
+      dcC3Body.classList.add('d-none');
+      c3Busy(true);
+      c3WithTimeout(getJSON(API_C3 + '?pans=' + encodeURIComponent(sel.pans.join(','))), 120000)
+        .then(function (d) {
+          c3.data = d;
+          if (d.empty && !(d.fixed_income || []).length) {
+            dcC3Empty.textContent = 'No transactions were found for ' + sel.label + '.';
+            dcC3Empty.classList.remove('d-none'); dcC3Empty.style.display = '';
+            return;
+          }
+          dcC3Body.classList.remove('d-none');
+          c3Render();
+        })
+        .catch(function (e) {
+          dcC3Empty.textContent = 'Could not load ' + sel.label + '.';
+          dcC3Empty.classList.remove('d-none'); dcC3Empty.style.display = '';
+          c3Alert(e.message);
+        })
+        .then(function () { c3.loading = false; c3Busy(false); });
+    }
+
+    window.c3OpenExternal = function (label, pans, can) {
+        c3EnsureIndex();
+        c3Open({ label: label, pans: pans, familyname: null, family: false, can: can || '' });
+    };
 
     /* ---------- derived rows ---------- */
     function c3Rows(d) {
@@ -11527,8 +11898,30 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
         c3.holdCols = cols;
     }
 
+    function sipFundLabel(name) {
+      var map = {
+        'distributor mode': 'Regular',
+        'direct mode': 'Direct',
+        'acc': 'Growth',
+        'accumulation': 'Growth',
+        'income': 'IDCW'
+      };
+      return String(name || '')
+        .split(/\s*\u00B7\s*/)
+        .map(function (part, i) {
+          if (i === 0) return part;                       // keep the fund name unchanged
+          var k = part.trim().toLowerCase();
+          return map.hasOwnProperty(k) ? map[k] : part;
+        })
+        .join(' \u00B7 ');
+    }
+
     function c3ActiveSips() {
-        return ((c3.data && c3.data.sips) || []).filter(function (r) { return String(r.status).toLowerCase() === 'active'; });
+        return ((c3.data && c3.data.sips) || [])
+            .filter(function (r) { return String(r.status).toLowerCase() === 'active'; })
+            .map(function (r) {
+                return Object.assign({}, r, { fund_label: sipFundLabel(r.fund_label) });
+            });
     }
 
     function c3RenderSips() {
@@ -11658,7 +12051,10 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
                              hoverinfo: 'text',
                              marker: { color: palette[i % palette.length], opacity: 0.8, line: { color: '#fff', width: 1 },
                                        size: items.map(function (r) { return Math.max(10, 44 * Math.sqrt(r.value / maxV)); }) } };
-                }), { margin: { l: 50, r: 10, t: 10, b: 44 }, xaxis: { title: 'Weight in portfolio (%)', rangemode: 'tozero' },
+                }), { margin: { l: 50, r: 10, t: 10, b: 44 }, 
+                      legend: { orientation: 'h', x: 0, y: 1.12, xanchor: 'left', yanchor: 'bottom' },
+                      xaxis: { title: 'Weight in portfolio (%)', 
+                      rangemode: 'tozero' },
                       yaxis: { title: 'XIRR (%)', zeroline: true } },
                 function (ev) {
                     var isin = ev.points[0].customdata;
@@ -11681,7 +12077,13 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
                 { type: 'bar', name: 'Redemptions', x: fl.map(function (r) { return r[0]; }), y: fl.map(function (r) { return -r[2]; }),
                   customdata: fl.map(function (r) { return r[2]; }), marker: { color: '#dc2626' },
                   hovertemplate: '%{x}<br>Redemptions \u20B9%{customdata:,.0f}<extra></extra>' }
-            ], { barmode: 'relative', margin: { l: 70, r: 10, t: 10, b: 50 }, yaxis: { title: '\u20B9' }, xaxis: { type: 'category', tickangle: -40 } });
+            ], { barmode: 'relative', 
+                 margin: { l: 70, r: 10, t: 10, b: 50 },
+                 legend: { orientation: 'h', x: 0, y: 1.12, xanchor: 'left', yanchor: 'bottom' },
+                 yaxis: { title: '\u20B9' }, 
+                 xaxis: { type: 'category', tickangle: -40 },
+                 tickfont: { size: 7 }  }
+                );
         }
 
         var fy = d.realized_fy || [];
@@ -11739,7 +12141,7 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
                   rows: [['Client', c3.sel.label], ['PAN', c3.sel.pans.join(', ')], ['As of', d.as_of], ['Portfolio value', String(d.kpi.value)],
                          ['Invested', String(d.kpi.invested)], ['Unrealised gain', String(d.kpi.gain)],
                          ['Return %', d.kpi.ret == null ? '' : String(d.kpi.ret)], ['XIRR %', d.kpi.xirr == null ? '' : String(Math.round(d.kpi.xirr * 10000) / 100)]] },
-                { name: 'Health check', columns: [{ label: 'Area', type: 'text' }, { label: 'Check', type: 'text' }, { label: 'Severity', type: 'text' }, { label: 'Detail', type: 'text' }],
+                { name: 'Health Check', columns: [{ label: 'Area', type: 'text' }, { label: 'Check', type: 'text' }, { label: 'Severity', type: 'text' }, { label: 'Detail', type: 'text' }],
                   rows: (c3.sig || []).map(function (s) { return [s.area, s.title, s.sev, s.text]; }) },
                 { name: 'Holdings', columns: cols.map(function (c) { return { label: c.label, type: c.type || 'text' }; }),
                   rows: R.rows.map(function (r) { return cols.map(function (c) { return c.get(r); }); }) },
@@ -11812,13 +12214,13 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
     function pdfCompact(v) {
         if (bad(v)) return '-';
         var a = Math.abs(v), s = v < 0 ? '-' : '';
-        if (a >= 1e7) return s + 'Rs ' + (a / 1e7).toFixed(2) + ' Cr';
-        if (a >= 1e5) return s + 'Rs ' + (a / 1e5).toFixed(2) + ' L';
+        if (a >= 1e7) return s + 'Rs ' + (a / 1e7).toFixed(2) + ' Crore';
+        if (a >= 1e5) return s + 'Rs ' + (a / 1e5).toFixed(2) + ' Lakh';
         return s + 'Rs ' + nf0.format(Math.round(a));
     }
     function pdfUnit(max) {
         var m = Math.abs(max || 0);
-        return m >= 1e7 ? { d: 1e7, l: 'Rs Cr' } : (m >= 1e5 ? { d: 1e5, l: 'Rs L' } : { d: 1, l: 'Rs' });
+        return m >= 1e7 ? { d: 1e7, l: 'Rs Crore' } : (m >= 1e5 ? { d: 1e5, l: 'Rs Lakh' } : { d: 1, l: 'Rs' });
     }
     function pdfCell(c, r) {
         var v = c.get(r);
@@ -11864,7 +12266,7 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
         H.forEach(function (r) { g[r.grp || 'Other'] = (g[r.grp || 'Other'] || 0) + r.value; tot += r.value; });
         var keys = Object.keys(g).sort(function (a, b) { return g[b] - g[a]; });
         if (!keys.length) return null;
-        return { data: [{ type: 'pie', hole: 0.5, sort: false, direction: 'clockwise', values: keys.map(function (k) { return g[k]; }),
+        return { data: [{ type: 'pie', hole: 0.5, sort: true, direction: 'clockwise', values: keys.map(function (k) { return g[k]; }),
                           labels: keys.map(function (k) { return k + ' - ' + pdfCompact(g[k]) + ' (' + (g[k] / tot * 100).toFixed(1) + '%)'; }),
                           marker: { colors: keys.map(function (k, i) { return PDF_COLORS[i % PDF_COLORS.length]; }) },
                           textinfo: 'percent', textposition: 'inside', textfont: { size: 13, color: '#ffffff' } }],
@@ -11881,8 +12283,17 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
         return { data: [{ type: 'bar', orientation: 'h', y: top.map(function (k) { return pdfShort(k, 28); }), x: vals.map(function (v) { return v / u.d; }),
                           marker: { color: '#2563eb' }, text: vals.map(function (v) { return pdfCompact(v) + '  (' + (v / tot * 100).toFixed(1) + '%)'; }),
                           textposition: 'outside', cliponaxis: false, textfont: { size: 12 } }],
-                 layout: pdfLayout({ margin: { l: 10, r: 20, t: 20, b: 50 }, showlegend: false,
-                                     yaxis: pdfAxis({ autorange: 'reversed', automargin: true }), xaxis: pdfAxis({ title: u.l + '  (value held)', range: [0, Math.max.apply(null, vals) / u.d * 1.6] }) }) };
+                 layout: pdfLayout({
+                    margin: { l: 10, r: 20, t: 20, b: 50 },
+                    showlegend: false,
+                    yaxis: pdfAxis({ autorange: 'reversed', automargin: true, showgrid: false, zeroline: false }),
+                    xaxis: pdfAxis({
+                        title: u.l + ' value held',
+                        range: [0, Math.max.apply(null, vals) / u.d * 1.6],
+                        showgrid: false,
+                        zeroline: false
+                    })
+                }) };
     }
     function pdfFigMix(R) {
         var H = R.rows.filter(function (r) { return r.value != null && r.value > 0; }), total = H.reduce(function (s, r) { return s + r.value; }, 0);
@@ -11997,6 +12408,7 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
     }
 
     function c3PdfBuild(d, R, logo, wm, figs, discLogo, coverRight) {
+        var clientView = !!document.querySelector('.dc-tool.c3-embed');
         var doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'pt', format: 'a4' });
         var W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
         var L = 40, TOP = 84, BOT = H - 58, CW = W - 2 * L, y = TOP, first = true;
@@ -12081,9 +12493,17 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
                 columnStyles: opts.columnStyles || {},
                 willDrawPage: ensureWm,
                 didParseCell: function (data) {
+                    var isNum = opts.numeric && opts.numeric.indexOf(data.column.index) !== -1;
+
+                    // headers: right-align numeric columns
+                    if (data.section === 'head') {
+                        if (isNum) data.cell.styles.halign = 'right';
+                        return;
+                    }
                     if (data.section !== 'body') return;
+
                     var t = String(data.cell.raw == null ? '' : data.cell.raw);
-                    if (opts.numeric && opts.numeric.indexOf(data.column.index) !== -1) {
+                    if (isNum) {
                         data.cell.styles.halign = 'right';
                         if (/^-(Rs|\d)/.test(t) && t !== '-') data.cell.styles.textColor = [200, 0, 0];
                     }
@@ -12128,13 +12548,13 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
         para('Family: ' + (sel.family_name || '-') + '   |   PAN: ' + sel.pans.join(', ') + (sel.can ? '   |   CAN: ' + sel.can : '') +
              '   |   First transaction: ' + (d.dates && d.dates.first ? fmtDate(d.dates.first) : 'n/a') + '   |   NAV as on ' + fmtDate(d.as_of), 8, [90, 100, 115], 8);
         var tw = Math.min(CW, (BOT - y - 40) * figs.time.w / figs.time.h);
-        y += chart('Portfolio growth', figs.time, L, tw);
+        y += chart('Portfolio Growth', figs.time, L, tw);
         var note = ($('dcC3TimeNote') || {}).textContent;
         if (note) para(note, 7, [110, 120, 135], 0);
 
-        // ===== 2. Health check =====
-        if ((c3.sig || []).length) {
-            section('Health check');
+        // ===== 2. Health Check =====
+        if (!clientView && (c3.sig || []).length) {
+            section('Health Check');
             table(['Area', 'Severity', 'Check', 'Detail'],
                 c3.sig.map(function (s) { return [s.area, s.sev, s.title, s.text]; }),
                 { size: 8, columnStyles: { 0: { cellWidth: 90 }, 1: { cellWidth: 60 }, 2: { cellWidth: 190 } },
@@ -12147,16 +12567,16 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
 
         // ===== 3. Allocation =====
         section('Allocation');
-        var w2 = (CW - 16) / 2, hh = chart('Where the money sits: by strategy', figs.strat, L, w2);
-        chart('Where the money sits: by category', figs.cat, L + w2 + 16, w2);
+        var w2 = (CW - 16) / 2, hh = chart('Where the Money sits: by Strategy', figs.strat, L, w2);
+        chart('Where the Money sits: by Category', figs.cat, L + w2 + 16, w2);
         y += hh + 6;
         var mw = Math.min(CW, (BOT - y - 30) * figs.mix.w / figs.mix.h);
-        chart('Look-through mix', figs.mix, L, mw);
+        chart('Look-through Mix', figs.mix, L, mw);
 
         // ===== 4. Performance =====
         section('Performance and Cash flows');
         hh = chart('Weight against XIRR', figs.bubble, L, w2);
-        chart('Money in and out, by month', figs.flows, L + w2 + 16, w2);
+        chart('Investment Flow', figs.flows, L + w2 + 16, w2);
 
         // ===== 5. Holdings =====
         var want = ['Fund', 'Category', 'Plan', 'Units', 'NAV', 'Invested', 'Value', 'Gain', 'Return', 'XIRR (holdings)', 'XIRR (since start)', 'Weight'];
@@ -12186,13 +12606,13 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
                 sips.map(function (r) {
                     return [pdfTxt(r.fund_label), pdfTxt(r.folio_no), pdfTxt(r.cadence + (r.schedule ? ' - ' + r.schedule : '')), pdfMoney(r.last_amount),
                             pdfTxt(r.instalments), r.last_date ? fmtDate(r.last_date) : '-', r.next_due ? fmtDate(r.next_due) : '-', pdfTxt(r.status)];
-                }), { numeric: [3, 4], columnStyles: { 0: { cellWidth: 200 } } });
+                }), { numeric: [3, 4, 5, 6, 7], columnStyles: { 0: { cellWidth: 200 } } });
         }
 
         // ===== 7. Realised gains =====
         var fyRows = d.realized_fy || [];
         if (fyRows.length) {
-            section('Realised gains by financial year');
+            section('Realised Gains/Losses by Financial Year');
             hh = chart('Long term, short term and other asset classes', figs.fy, L, w2);
             y += hh + 4;
             table(['Financial year', 'Short term', 'Long term', 'Other asset classes', 'Total'],
@@ -12258,7 +12678,7 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
             doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(70, 80, 95);
             doc.text('Analysis date: ' + fmtDate(d.as_of), W - L, 44, { align: 'right' });
             doc.setFontSize(8); doc.setTextColor(110, 120, 135);
-            doc.text('Client 360 - Portfolio analysis', W - L, 56, { align: 'right' });
+            doc.text('OneViéw - Portfolio analysis', W - L, 56, { align: 'right' });
             doc.setDrawColor(200, 205, 215); doc.setLineWidth(0.7); doc.line(L, 66, W - L, 66);
             }
 
@@ -12597,16 +13017,33 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
             ids.forEach(function (id) { concEmptyChart(P, id, 'Nothing to plan with the current choices.'); });
             return;
         }
+        var wfY = [t.value, -t.exit, -t.stamp, t.net];
+        var run = 0, peak = 0;
+        [t.value, -t.exit, -t.stamp].forEach(function (v) { run += v; peak = Math.max(peak, run); });
+        peak = Math.max(peak, t.net, 0);
+        var maxVal = peak || 1;
         concPlot(P, 'dcSwChWater', [{
-            type: 'waterfall', orientation: 'v', x: ['Value moved', 'Exit load', 'Stamp duty', 'Net into destination'],
-            measure: ['absolute', 'relative', 'relative', 'total'], y: [t.value, -t.exit, -t.stamp, t.net],
+            type: 'waterfall', 
+            orientation: 'v', 
+            x: ['Value moved', 'Exit load', 'Stamp duty', 'Net into destination'],
+            measure: ['absolute', 'relative', 'relative', 'total'], 
+            y: wfY,
             text: [money(t.value), money(-t.exit), money(-t.stamp), money(t.net)], textposition: 'outside',
             connector: { line: { color: '#94a3b8' } },
             increasing: { marker: { color: '#16a34a' } }, decreasing: { marker: { color: '#dc2626' } }, totals: { marker: { color: '#2563eb' } },
+            cliponaxis: false,
+            textposition: 'outside',
             hovertemplate: '%{x}<br>\u20B9%{y:,.0f}<extra></extra>'
-        }], { margin: { l: 70, r: 10, t: 20, b: 40 }, yaxis: { title: '\u20B9', rangemode: 'tozero' },
-              annotations: [{ xref: 'paper', yref: 'paper', x: 0.5, y: 1.08, showarrow: false, font: { size: 12, color: '#64748b' },
-                              text: 'Estimated tax of ' + money(t.tax) + ' is payable separately' }] });
+        }], { margin: { l: 70, r: 10, t: 40, b: 40 },
+              yaxis: { title: '\u20B9', range: [0, maxVal * 1.18] },
+              xaxis: { type: "category", ticks: "inside", ticklen: 4, tickcolor: "rgba(0,0,0,0)" },
+              annotations: [{
+                xref: 'paper', yref: 'paper',
+                x: 0.5, y: 1, xanchor: 'center', yanchor: 'bottom', yshift: 8,
+                showarrow: false,
+                font: { size: 12, color: '#64748b' },
+                text: 'Estimated tax of ' + money(t.tax) + ' is payable separately'
+              }] });
 
         var top = rows.slice().sort(function (a, b) { return b.t.cost_total + b.t.stamp - (a.t.cost_total + a.t.stamp); }).slice(0, 15);
         var yn = top.map(function (r) { return r.c.client_name; });
@@ -12617,7 +13054,11 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
         concPlot(P, 'dcSwChCost', [
             tr('Exit load', '#f59e0b', function (r) { return r.t.exit; }), tr('Stamp duty', '#94a3b8', function (r) { return r.t.stamp; }),
             tr('Short-term tax', '#dc2626', function (r) { return r.t.taxST; }), tr('Long-term tax', '#7c3aed', function (r) { return r.t.taxLT; })
-        ], { barmode: 'stack', margin: { l: 10, r: 10, t: 10, b: 40 }, yaxis: { autorange: 'reversed', automargin: true }, xaxis: { title: '\u20B9' } },
+        ], { barmode: 'stack', 
+             margin: { l: 10, r: 10, t: 10, b: 40 },
+             legend: { orientation: 'h', x: 0, y: 1.12, xanchor: 'left', yanchor: 'bottom' },
+             yaxis: { autorange: 'reversed', automargin: true }, 
+             xaxis: { title: '\u20B9' } },
         function (ev) { var k = ev.points[0].customdata; if (k) swDrill(k); });
 
         var maxV = Math.max.apply(null, rows.map(function (r) { return r.t.value; }));
@@ -12630,8 +13071,10 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
                       color: rows.map(function (r) { return Math.max(-30, Math.min(30, r.t.cost ? r.t.gain / r.t.cost * 100 : 0)); }),
                       cmin: -30, cmax: 30, cmid: 0, colorscale: [[0, '#dc2626'], [0.5, '#f8fafc'], [1, '#16a34a']],
                       line: { color: '#64748b', width: 0.5 }, colorbar: { title: 'Gain %', thickness: 10, len: 0.6 } }
-        }], { margin: { l: 50, r: 10, t: 10, b: 44 }, showlegend: false,
-              xaxis: { title: 'Exit load, % of value moved', rangemode: 'tozero' }, yaxis: { title: 'Estimated tax, % of value moved', rangemode: 'tozero' } },
+        }], { margin: { l: 50, r: 10, t: 10, b: 40 },
+              showlegend: false,
+              xaxis: { title: 'Exit load, % of value moved', rangemode: 'tozero' },
+              yaxis: { title: 'Estimated tax, % of value moved', rangemode: 'tozero' } },
         function (ev) { var k = ev.points[0].customdata; if (k) swDrill(k); });
 
         var B = [['< 1 month', 0, 30], ['1\u20133 months', 30, 91], ['3\u20136 months', 91, 183], ['6\u201312 months', 183, 365],
@@ -12643,7 +13086,10 @@ document.getElementById("casUploadBtn").addEventListener("click", async () => {
         concPlot(P, 'dcSwChAge', [
             { type: 'bar', name: 'Exit load applies', x: bx, y: load, marker: { color: '#f59e0b' }, hovertemplate: '%{x}<br>\u20B9%{y:,.0f}<extra></extra>' },
             { type: 'bar', name: 'No exit load', x: bx, y: free, marker: { color: '#16a34a' }, hovertemplate: '%{x}<br>\u20B9%{y:,.0f}<extra></extra>' }
-        ], { barmode: 'stack', margin: { l: 70, r: 10, t: 10, b: 50 }, yaxis: { title: '\u20B9 moved' } });
+        ], { barmode: 'stack',
+             margin: { l: 70, r: 10, t: 10, b: 40 },
+             legend: { orientation: 'h', x: 0, y: 1.12, xanchor: 'left', yanchor: 'bottom' },
+             yaxis: { title: '\u20B9 moved' } });
 
         if (f.scope !== 'all') {
             concEmptyChart(P, 'dcSwChTime', 'Set "Which units" to All units to see how waiting changes the cost.');
@@ -12793,15 +13239,15 @@ function ovEsc(v) {
 function ovInr(v) {
   if (v == null || isNaN(v)) return "\u2014";
   const a = Math.abs(v), s = v < 0 ? "-" : "";
-  if (a >= 1e7) return s + "\u20B9" + (a / 1e7).toFixed(2) + " Cr";
-  if (a >= 1e5) return s + "\u20B9" + (a / 1e5).toFixed(2) + " L";
+  if (a >= 1e7) return s + "\u20B9" + (a / 1e7).toFixed(2) + " Crore";
+  if (a >= 1e5) return s + "\u20B9" + (a / 1e5).toFixed(2) + " Lakh";
   return s + "\u20B9" + new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 }).format(a);
 }
 function ovPct(v, d = 1) { return v == null || isNaN(v) ? "\u2014" : (v > 0 ? "+" : "") + v.toFixed(d) + "%"; }
 function ovSign(v) { return v == null || isNaN(v) ? "" : (v > 0 ? "dc-pos" : (v < 0 ? "dc-neg" : "")); }
 function ovUnit(max) {
   const m = Math.abs(max || 0);
-  return m >= 1e7 ? { d: 1e7, l: "\u20B9 Cr" } : (m >= 1e5 ? { d: 1e5, l: "\u20B9 L" } : { d: 1, l: "\u20B9" });
+  return m >= 1e7 ? { d: 1e7, l: "\u20B9 Crore" } : (m >= 1e5 ? { d: 1e5, l: "\u20B9 Lakh" } : { d: 1, l: "\u20B9" });
 }
 function ovDate(iso) {
   return iso ? new Date(iso + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" }) : "\u2014";
@@ -12956,16 +13402,16 @@ function ovTopCards(d, rows) {
     c3 = `<div class="ov-kcard">
       <div class="ov-klabel">Momentum \u00B7 ${b12.short ? ovEsc(b12.label) : "last 12 months"}</div>
       <div class="ov-dual">
-        <div><div class="ov-kbig ${ovSign(g12.aum)}">${ovPct(g12.aum)}</div><div class="ov-ksub">AUM growth</div></div>
-        <div><div class="ov-kmid ${ovSign(g12.cli)}">${ovPct(g12.cli)}</div><div class="ov-ksub">Client growth</div></div>
+        <div><div class="ov-kbig ${ovSign(g12.aum)}">${ovPct(g12.aum)}</div><div class="ov-ksub">AUM Growth</div></div>
+        <div><div class="ov-kmid ${ovSign(g12.cli)}">${ovPct(g12.cli)}</div><div class="ov-ksub">Client Growth</div></div>
       </div>
       <table class="ov-mtable"><thead><tr><th></th><th>AUM</th><th>Clients</th></tr></thead><tbody>
-        <tr><td>30 days</td><td>${cell(g30, "aum")}</td><td>${cell(g30, "cli")} <em>(${g30.cliAbs > 0 ? "+" : ""}${g30.cliAbs})</em></td></tr>
+        <tr><td>Past 30 days</td><td>${cell(g30, "aum")}</td><td>${cell(g30, "cli")} <em>(${g30.cliAbs > 0 ? "+" : ""}${g30.cliAbs})</em></td></tr>
         <tr><td>This financial year</td><td>${cell(gfy, "aum")}</td><td>${cell(gfy, "cli")} <em>(${gfy.cliAbs > 0 ? "+" : ""}${gfy.cliAbs})</em></td></tr>
         <tr><td>${b12.short ? ovEsc(b12.label) : "12 months"}</td><td>${cell(g12, "aum")}</td><td>${cell(g12, "cli")} <em>(${g12.cliAbs > 0 ? "+" : ""}${g12.cliAbs})</em></td></tr>
       </tbody></table>
       ${ovSpark([{ y: idx("aum"), color: "#2563eb" }, { y: idx("clients"), color: "#f59e0b" }], false)}
-      <div class="ov-ksub ov-muted"><span class="ov-key" style="background:#2563eb"></span>AUM <span class="ov-key" style="background:#f59e0b"></span>Clients, both rebased to 100 \u00B7 AUM growth includes new investment</div>
+      <div class="ov-ksub ov-muted"><span class="ov-key" style="background:#2563eb"></span>AUM <span class="ov-key" style="background:#f59e0b"></span>Clients, both rebased to 100 \u00B7 AUM Growth includes new investment</div>
     </div>`;
   }
   return `<div class="ov-top">${c1}${c2}${c3}</div>`;
@@ -13033,7 +13479,9 @@ function ovDrawHistory() {
         line: { color: "#2563eb", width: 2.5 }, hovertemplate: `AUM %{y:,.2f} ${u.l.replace("\u20B9 ", "")}<extra></extra>` },
       { type: "scatter", mode: "lines", name: "Invested (cost)", x, y: y("invested"), line: { color: "#f59e0b", width: 2 },
         hovertemplate: `Invested %{y:,.2f} ${u.l.replace("\u20B9 ", "")}<extra></extra>` }
-    ], { margin: { l: 60, r: 10, t: 10, b: 30 }, hovermode: "x unified", yaxis: { title: u.l, rangemode: "tozero" },
+    ], { margin: { l: 60, r: 10, t: 10, b: 30 },
+         legend: { orientation: 'h', x: 0, y: 1.12, xanchor: 'left', yanchor: 'bottom' },
+         hovermode: "x unified", yaxis: { title: u.l, rangemode: "tozero" },
          xaxis: { type: "date", rangeslider: { visible: true, thickness: 0.08 } } });
 
     const br = ovBridge(all).filter(b => b.m >= rows[0].d.slice(0, 7) + "-01");
@@ -13043,11 +13491,16 @@ function ovDrawHistory() {
       ovPlot(P, "ovChBridge", [
         { type: "bar", name: "Net new investment (at cost)", x: br.map(b => b.m), y: br.map(b => b.flow / bu.d), marker: { color: "#2563eb" },
           hovertemplate: `Net investment %{y:,.2f}<extra></extra>` },
-        { type: "bar", name: "Market gain / loss", x: br.map(b => b.m), y: br.map(b => b.market / bu.d), marker: { color: "#f59e0b" },
+        { type: "bar", name: "Gain/loss", x: br.map(b => b.m), y: br.map(b => b.market / bu.d), marker: { color: "#f59e0b" },
           hovertemplate: `Market %{y:,.2f}<extra></extra>` },
         { type: "scatter", mode: "markers", name: "Change in AUM", x: br.map(b => b.m), y: br.map(b => b.total / bu.d),
           marker: { color: "#111827", symbol: "diamond", size: 8 }, hovertemplate: `Change in AUM %{y:,.2f}<extra></extra>` }
-      ], { barmode: "relative", margin: { l: 60, r: 10, t: 10, b: 40 }, hovermode: "x unified", yaxis: { title: bu.l }, xaxis: { type: "date" } });
+      ], { barmode: "relative", 
+           margin: { l: 60, r: 10, t: 10, b: 30 },
+           legend: { orientation: 'h', x: 0, y: 1.12, xanchor: 'left', yanchor: 'bottom' },
+           hovermode: "x unified", 
+           yaxis: { title: bu.l }, 
+           xaxis: { type: "date" } });
     }
 
     ovPlot(P, "ovChGain", [
@@ -13058,8 +13511,13 @@ function ovDrawHistory() {
       { type: "scatter", mode: "lines", name: "Unrealised % of cost", x, yaxis: "y2",
         y: rows.map(r => r.invested ? r.unrealised / r.invested * 100 : null), line: { color: "#64748b", width: 1.5, dash: "dot" },
         hovertemplate: `%{y:.1f}% of cost<extra></extra>` }
-    ], { margin: { l: 60, r: 50, t: 10, b: 30 }, hovermode: "x unified", yaxis: { title: u.l },
-         yaxis2: { overlaying: "y", side: "right", ticksuffix: "%", showgrid: false }, xaxis: { type: "date" } });
+    ], { margin: { l: 60, r: 50, t: 10, b: 40 }, 
+         legend: { orientation: 'h', x: 0, y: 1.12, xanchor: 'left', yanchor: 'bottom' },
+         hovermode: "x unified", 
+         yaxis: { title: u.l },
+         yaxis2: { overlaying: "y", side: "right", ticksuffix: "%", showgrid: false }, 
+         xaxis: { type: "date", ticks: "outside", ticklen: 8, tickcolor: "rgba(0,0,0,0)"} 
+        });
 
     const line = (name, k, color, w) => ({ type: "scatter", mode: "lines", name, x, y: rows.map(r => r[k]), connectgaps: true,
       line: { color, width: w }, hovertemplate: `${name} %{y}<extra></extra>` });
@@ -13067,13 +13525,20 @@ function ovDrawHistory() {
       line("Total clients", "clients", "#111827", 3), line("Individual", "individual", "#2563eb", 1.8),
       line("Corporate", "corporate", "#f59e0b", 1.8), line("Family logins", "family", "#16a34a", 1.8),
       line("Entity logins", "entity", "#7c3aed", 1.8), line("Dummy logins", "dummy", "#94a3b8", 1.5)
-    ], { margin: { l: 50, r: 10, t: 10, b: 30 }, hovermode: "x unified", yaxis: { rangemode: "tozero" }, xaxis: { type: "date" } });
+    ], { margin: { l: 50, r: 10, t: 10, b: 30 }, 
+         legend: { orientation: 'h', x: 0, y: 1.12, xanchor: 'left', yanchor: 'bottom' },
+         hovermode: "x unified", 
+         yaxis: { rangemode: "tozero" }, 
+         xaxis: { type: "date", ticks: "outside", ticklen: 8, tickcolor: "rgba(0,0,0,0)"} });
 
     const au = ovUnit(Math.max(...rows.map(r => r.clients ? r.aum / r.clients : 0)));
     ovPlot(P, "ovChAvg", [{ type: "scatter", mode: "lines", name: "AUM per client", x,
       y: rows.map(r => r.clients ? r.aum / r.clients / au.d : null), line: { color: "#0ea5e9", width: 2.5 }, fill: "tozeroy",
       fillcolor: "rgba(14,165,233,0.10)", hovertemplate: `%{y:,.2f} ${au.l.replace("\u20B9 ", "")}<extra></extra>` }],
-      { margin: { l: 60, r: 10, t: 10, b: 30 }, showlegend: false, yaxis: { title: au.l, rangemode: "tozero" }, xaxis: { type: "date" } });
+      { margin: { l: 60, r: 10, t: 10, b: 30 },
+        showlegend: false, 
+        yaxis: { title: au.l, rangemode: "tozero" }, 
+        xaxis: { type: "date", ticks: "outside", ticklen: 8, tickcolor: "rgba(0,0,0,0)"} });
   }).catch(e => ovAlert(e.message));
 }
 
@@ -13092,11 +13557,27 @@ function ovBizStats(b) {
 function ovDrawBusiness(P, b) {
   const tot = b.aum || 1, u = ovUnit(b.aum), un = u.l.replace("\u20B9 ", "");
   const pal = ["#2563eb", "#16a34a", "#f59e0b", "#7c3aed", "#0ea5e9", "#ef4444", "#14b8a6", "#a855f7", "#64748b", "#84cc16", "#f97316", "#94a3b8", "#cbd5e1"];
-  const donut = (id, pairs) => pairs.length
-    ? ovPlot(P, id, [{ type: "pie", hole: 0.55, sort: false, labels: pairs.map(p => p[0]), values: pairs.map(p => p[1]),
-        marker: { colors: pairs.map((_, i) => pal[i % pal.length]) }, textinfo: "label+percent",
-        hovertemplate: "%{label}<br>\u20B9%{value:,.0f} (%{percent})<extra></extra>", showlegend: false }], { margin: { l: 10, r: 10, t: 10, b: 10 } })
-    : ovEmpty(P, id, "No data.");
+  const donut = (id, pairs) => {
+      if (!pairs.length) return ovEmpty(P, id, "No data.");
+      const total = pairs.reduce((s, p) => s + (Number(p[1]) || 0), 0);
+      return ovPlot(P, id, [{
+          type: "pie",
+          hole: 0.55,
+          sort: true,
+          labels: pairs.map(p => p[0] + "  \u00B7  " + (total ? (p[1] / total * 100).toFixed(1) : "0.0") + "%"),
+          values: pairs.map(p => p[1]),
+          customdata: pairs.map(p => p[0]),
+          marker: { colors: pairs.map((_, i) => pal[i % pal.length]) },
+          textinfo: "none",
+          hovertemplate: "%{customdata}<br>\u20B9%{value:,.0f} (%{percent})<extra></extra>",
+          showlegend: true,
+          domain: { x: [0.38, 1], y: [0, 1] }
+      }], {
+          showlegend: true,
+          legend: { orientation: "v", x: 0, xanchor: "left", y: 0.5, yanchor: "middle", font: { size: 11 } },
+          margin: { l: 10, r: 10, t: 10, b: 10 }
+      });
+  };
   const hbar = (id, pairs, color, extra = {}) => pairs.length
     ? ovPlot(P, id, [Object.assign({ type: "bar", orientation: "h", y: pairs.map(p => p[0]), x: pairs.map(p => p[1] / u.d), marker: { color },
         text: pairs.map(p => (p[1] / tot * 100).toFixed(1) + "%"), textposition: "outside", cliponaxis: false,
@@ -13104,8 +13585,32 @@ function ovDrawBusiness(P, b) {
         { margin: { l: 10, r: 40, t: 10, b: 40 }, yaxis: { autorange: "reversed", automargin: true }, xaxis: { title: u.l }, showlegend: false })
     : ovEmpty(P, id, "No data.");
 
+  // -- AUM By Strategy --
   donut("ovChStrat", b.strategy);
-  hbar("ovChAmc", b.amc, "#2563eb");
+
+  // -- AUM By AMC --
+  var AMC_SHORT = {
+    'bank of india': 'BOI',
+    'bank of baroda': 'BOB',
+    'aditya birla sun life': 'ABSL'
+  };
+
+  function cleanAmc(name) {
+    return String(name || '').split(/\s*[-\u2013\u2014]\s*/)[0].trim();
+  }
+
+  function shortAmc(name) {
+    var s = cleanAmc(name);
+    var k = s.toLowerCase().replace(/\s*(mutual fund|amc|asset management.*)$/i, '').trim();
+    return AMC_SHORT[k] || s.split(/\s+/)[0];
+  }
+
+  var amcShort = b.amc.map(function (r) {
+    return [shortAmc(r[0]), r[1], cleanAmc(r[0])];   // label, value, full name for hover
+  });
+  hbar("ovChAmc", amcShort, "#2563eb");
+
+  // -- Treemap of AMC and fund --
   if (b.tree && b.tree.length > 1)
     ovPlot(P, "ovChTree", [{ type: "treemap", ids: b.tree.map(n => n[0]), labels: b.tree.map(n => n[1]), parents: b.tree.map(n => n[2]),
       values: b.tree.map(n => n[3]), branchvalues: "total", textinfo: "label+percent root", pathbar: { visible: true },
@@ -13120,23 +13625,58 @@ function ovDrawBusiness(P, b) {
   else ovEmpty(P, "ovChCap", "No market-cap data.");
   donut("ovChPlan", b.plan);
 
+  //-- Clients by Portfolio Size --
   const sz = b.size || [], szTot = sz.reduce((s, r) => s + r[2], 0) || 1;
   ovPlot(P, "ovChSize", [
     { type: "bar", name: "Clients", x: sz.map(r => r[0]), y: sz.map(r => r[1]), marker: { color: "#2563eb" }, hovertemplate: "%{x}<br>%{y} clients<extra></extra>" },
     { type: "scatter", mode: "lines+markers", name: "Share of AUM", x: sz.map(r => r[0]), y: sz.map(r => r[2] / szTot * 100), yaxis: "y2",
       line: { color: "#f59e0b", width: 2.5 }, hovertemplate: "%{y:.1f}% of AUM<extra></extra>" }
-  ], { margin: { l: 50, r: 50, t: 10, b: 60 }, xaxis: { tickangle: -30 }, yaxis: { title: "Clients" },
+  ], { margin: { l: 50, r: 50, t: 10, b: 60 },
+       legend: { orientation: 'h', x: 0, y: 1.12, xanchor: 'left', yanchor: 'bottom' },
+       xaxis: { tickangle: -30 }, 
+       yaxis: { title: "Clients" },
        yaxis2: { overlaying: "y", side: "right", ticksuffix: "%", showgrid: false, rangemode: "tozero" } });
 
+  //-- AUM Concentration by Client --   
   ovPlot(P, "ovChPareto", [
     { type: "scatter", mode: "lines", name: "Equal share", x: [0, 100], y: [0, 100], line: { color: "#94a3b8", dash: "dash" }, hoverinfo: "skip" },
     { type: "scatter", mode: "lines+markers", name: "Actual", x: b.pareto.map(p => p[0]), y: b.pareto.map(p => p[1]), fill: "tonexty",
       fillcolor: "rgba(37,99,235,0.10)", line: { color: "#2563eb", width: 2.5 }, hovertemplate: "Smallest %{x}% of clients hold %{y:.1f}% of AUM<extra></extra>" }
-  ], { margin: { l: 50, r: 10, t: 10, b: 44 }, xaxis: { title: "Cumulative % of clients (smallest first)", ticksuffix: "%" },
+  ], { margin: { l: 50, r: 10, t: 10, b: 44 },
+       legend: { orientation: 'h', x: 0, y: 1.12, xanchor: 'left', yanchor: 'bottom' },
+       xaxis: { title: "Cumulative % of Clients", ticksuffix: "%" },
        yaxis: { title: "Cumulative % of AUM", ticksuffix: "%" } });
 
+
+  // -- Top 10 Clients/Families --     
   hbar("ovChTopCli", b.top_clients, "#16a34a");
-  hbar("ovChTopFund", b.top_funds.map(f => [f[0], f[1]]), "#f59e0b", {});
+
+  // -- Top 10 Funds --
+  function tagFund(name) {
+    var s = String(name || '').replace(/[\u00A0\u2000-\u200B]/g, ' ');
+    var plan = /\bdirect\b/i.test(s) ? 'D' : (/\bregular\b/i.test(s) ? 'R' : '');
+    var opt  = /\b(idcw|dividend|income distribution)\b/i.test(s) ? 'D'
+            : (/\bgrowth\b/i.test(s) ? 'G' : '');
+
+    var base = s
+      .replace(/\b(direct|regular)(\s+plan)?\b/gi, ' ')
+      .replace(/\b(growth|idcw|dividend|payout|reinvestment|income distribution.*?withdrawal|option)\b/gi, ' ')
+      .replace(/[\(\)\[\]]/g, ' ')
+      .replace(/(^|\s)[^\p{L}\p{N}\s&]+(?=\s|$)/gu, ' ')   // standalone symbols: . · … - etc.
+      .replace(/\s{2,}/g, ' ')
+      .replace(/[^\p{L}\p{N}]+$/u, '')                      // anything non-alphanumeric at the end
+      .trim();
+
+    var tags = [plan, opt].filter(Boolean);
+    return tags.length ? base + '-' + tags.join('-') : base;
+  }
+
+  var topFunds = b.top_funds.map(f => [tagFund(f[0]), f[1], f[0]]);
+
+  hbar("ovChTopFund", topFunds.map(f => [f[0], f[1]]), "#f59e0b", {
+    customdata: topFunds.map(f => f[2]),
+    hovertemplate: `%{customdata}<br>%{x:,.2f} ${un} (%{text})<extra></extra>`
+  });
 }
 function ovAlert(msg) {
   const a = document.getElementById("ovAlert");
@@ -13180,7 +13720,7 @@ async function renderAdminOverview(fresh) {
     ${ovTopCards(d, hist)}
 
     <div class="ov-toolbar">
-      <div class="ov-section">Business growth</div>
+      <div class="ov-section">Business Growth</div>
       <div class="ov-controls">
         <label class="ov-label">Period
           <select id="ovRange" class="dc-input">
@@ -13194,31 +13734,31 @@ async function renderAdminOverview(fresh) {
     <div id="ovAlert" class="dc-alert d-none" role="alert"></div>
     <div id="ovStats" class="dc-summary"></div>
     <div class="dc-charts">
-      ${ovCard("ovChAum", "AUM growth", "Total AUM against the cost of what clients hold. Drag the slider to zoom.", "wide", true)}
-      ${ovCard("ovChBridge", "What moved AUM each month", "Net new investment (change in cost) and market gain or loss, month-end to month-end.")}
-      ${ovCard("ovChGain", "Gains over time", "Unrealised and realised gain, with unrealised gain as a share of cost (right axis).")}
-      ${ovCard("ovChClients", "Clients and logins", "Client and login counts from the daily snapshot.")}
-      ${ovCard("ovChAvg", "Average AUM per client", "Total AUM divided by total clients.")}
+      ${ovCard("ovChAum", "AUM Growth", "Total AUM against the cost of what clients hold. Drag the slider to zoom.", "wide", true)}
+      ${ovCard("ovChBridge", "What moved AUM each Month", "Net new investment (change in cost) and market gain or loss, month-end to month-end.")}
+      ${ovCard("ovChGain", "Gains over Time", "Unrealised and realised gain, with unrealised gain as a share of cost (right axis).")}
+      ${ovCard("ovChClients", "Clients and Logins", "Client and login counts from the daily snapshot.")}
+      ${ovCard("ovChAvg", "Average AUM per Client", "Total AUM divided by total clients.")}
     </div>
 
-    <div class="ov-section">What the book holds</div>
+    <div class="ov-section">What the Book holds</div>
     <div class="dc-note">Built from clients' current holdings at the latest NAV (units &times; NAV), so it can differ slightly from the daily AUM above.</div>
     <div id="ovBizStats" class="dc-summary dc-summary-5"></div>
     <div class="dc-charts">
-      ${ovCard("ovChStrat", "AUM by strategy", "Share of holdings value by broad category group.")}
+      ${ovCard("ovChStrat", "AUM by Strategy", "Share of holdings value by broad category group.")}
       ${ovCard("ovChAmc", "AUM by AMC", "Top 12 fund houses.")}
-      ${ovCard("ovChTree", "Fund houses and funds", "Treemap of AMC and fund. Click a box to zoom in.", "wide", true)}
-      ${ovCard("ovChAsset", "Asset class (look-through)", "Each fund's own equity, bond, cash, commodity and other mix applied to the value held.")}
-      ${ovCard("ovChCap", "Equity by market cap", "Share of the look-through equity in large, mid, small and micro caps.")}
-      ${ovCard("ovChPlan", "Regular and Direct plans", "Share of holdings value by plan.")}
+      ${ovCard("ovChTree", "AUM by Fund Houses >> Funds", "Treemap of AMC and fund. Click a box to zoom in.", "wide", true)}
+      ${ovCard("ovChAsset", "AUM by Asset Class", "Each fund's own equity, bond, cash, commodity and other mix applied to the value held.")}
+      ${ovCard("ovChCap", "Equity AUM by Marketcap", "Share of the look-through equity in large, mid, small and micro caps.")}
+      ${ovCard("ovChPlan", "AUM by Regular/Direct Plans", "Share of holdings value by plan.")}
     </div>
 
     <div class="ov-section">Client base</div>
     <div class="dc-charts">
-      ${ovCard("ovChSize", "Clients by portfolio size", "Number of clients (families count once) in each size band, and the share of AUM they hold.")}
-      ${ovCard("ovChPareto", "How concentrated is the book", "The further the curve bends below the dashed line, the more AUM sits with a few clients.")}
-      ${ovCard("ovChTopCli", "Top 10 clients and families", "Largest portfolios and their share of AUM.")}
-      ${ovCard("ovChTopFund", "Top 10 funds", "Largest funds by value held across all clients.")}
+      ${ovCard("ovChSize", "Clients by Portfolio Size", "Number of clients (families count once) in each size band, and the share of AUM they hold.")}
+      ${ovCard("ovChPareto", "AUM Concentration by Client", "The further the curve bends below the dashed line, the more AUM sits with a few clients.")}
+      ${ovCard("ovChTopCli", "Top 10 Clients/Families", "Largest portfolios and their share of AUM.")}
+      ${ovCard("ovChTopFund", "Top 10 Funds", "Largest funds by value held across all clients.")}
     </div>
   </div>`;
 
@@ -13233,6 +13773,227 @@ async function renderAdminOverview(fresh) {
   document.getElementById("ovRefresh").addEventListener("click", () => renderAdminOverview(true));
   ovLoadBusiness(!!fresh);   // not awaited, so Investor Details is not held up
 }
+</script>
+
+<script>
+/* ---------- FD / Bond Data Entry ---------- */
+(function () {
+    'use strict';
+    var FIBASE = '/admin/fixed-income';          // must match the blueprint url_prefix
+    var FIELDS = ['asset_type', 'instrument_key', 'instrument_name', 'issuer', 'pan', 'can', 'isin', 'face_value', 'units',
+        'purchase_price', 'purchase_date', 'interest_start_date', 'maturity_date', 'interest_rate', 'interest_type',
+        'payout_frequency', 'compounding_frequency', 'day_count', 'status', 'manual_price', 'manual_price_date', 'remarks'];
+    var DEFAULTS = { asset_type: 'FD', interest_type: 'CUMULATIVE', payout_frequency: 'QUARTERLY', compounding_frequency: 'QUARTERLY',
+        day_count: 'ACT/365', status: 'ACTIVE' };
+    var editingId = null, started = false, previewTimer = null, previewSeq = 0;
+    var nf0 = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
+    var nf2 = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function $(id) { return document.getElementById(id); }
+    function f(name) { return $('fi_' + name); }
+    function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+    function money(v) { return v == null ? '-' : '\u20B9' + nf0.format(Math.round(v)); }
+    function fmtDate(iso) { if (!iso) return '-'; var d = new Date(iso + 'T00:00:00'); return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }); }
+
+    function alertMsg(message, type) {
+        var b = $('fiAlert'); b.className = 'cas-alert cas-alert-' + (type || 'error'); b.textContent = message; b.classList.remove('d-none');
+        b.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    function clearAlert() { $('fiAlert').classList.add('d-none'); }
+
+    function request(method, path, body) {
+        var opts = { method: method, credentials: 'same-origin', headers: {} };
+        if (body !== undefined) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+        return fetch(FIBASE + path, opts).then(function (res) {
+            return res.json().catch(function () { return {}; }).then(function (data) {
+                if (!res.ok) { var e = new Error(data.error || ('Request failed (' + res.status + ')')); e.status = res.status; throw e; }
+                return data;
+            });
+        }).catch(function (e) { if (e.status) throw e; throw new Error('Cannot reach the server. Check your connection and try again.'); });
+    }
+
+    function readForm() {
+        var o = {};
+        FIELDS.forEach(function (n) { o[n] = f(n).value; });
+        return o;
+    }
+    function fillForm(row) {
+        FIELDS.forEach(function (n) { var v = row[n]; f(n).value = v == null ? (DEFAULTS[n] || '') : v; });
+        syncVisibility();
+    }
+    function resetForm() {
+        FIELDS.forEach(function (n) { f(n).value = DEFAULTS[n] || ''; });
+        editingId = null; setMode(); syncVisibility(); $('fiPreview').classList.add('d-none');
+    }
+    function setMode() {
+        var ed = editingId !== null;
+        $('fiModeLabel').textContent = ed ? 'Editing entry' : 'Add Fixed Deposit / Bond';
+        $('fiSaveBtn').textContent = ed ? 'Save Changes' : 'Save';
+        $('fiDeleteBtn').classList.toggle('d-none', !ed);
+    }
+    function syncVisibility() {
+        var t = f('asset_type').value, it = f('interest_type').value;
+        Array.prototype.forEach.call(document.querySelectorAll('#fiPanel [data-fi-show]'), function (el) {
+            el.style.display = el.getAttribute('data-fi-show') === t ? '' : 'none';
+        });
+        Array.prototype.forEach.call(document.querySelectorAll('#fiPanel [data-fi-int]'), function (el) {
+            el.style.display = el.getAttribute('data-fi-int') === it ? '' : 'none';
+        });
+        $('fiLblKey').textContent = t === 'BOND' ? 'ISIN / security code' : 'FD number';
+        $('fiLblPrice').textContent = t === 'BOND' ? 'Purchase price per unit' : 'Amount invested';
+    }
+
+    /* ---------- live estimate ---------- */
+    function schedulePreview() { clearTimeout(previewTimer); previewTimer = setTimeout(runPreview, 400); }
+    function runPreview() {
+        var box = $('fiPreview'), seq = ++previewSeq;
+        request('POST', '/preview', readForm()).then(function (d) {
+            if (seq !== previewSeq) return;
+            var v = d.valuation, rows = (d.schedule || []).map(function (s) {
+                return '<tr><td>' + fmtDate(s.date) + '</td><td>' + esc(s.type) + '</td><td class="text-end">' + (s.amount < 0 ? '-' : '') + money(Math.abs(s.amount)) + '</td></tr>';
+            }).join('');
+            box.innerHTML =
+                '<div class="fi-preview-title">Estimate from the terms entered</div>' +
+                '<div class="fi-preview-grid">' +
+                '<div><span>Invested</span><b>' + money(d.purchase_value) + '</b></div>' +
+                '<div><span>Value today</span><b>' + money(v.value) + '</b></div>' +
+                '<div><span>Accrued interest</span><b>' + money(v.accrued) + '</b></div>' +
+                '<div><span>Gain</span><b>' + money(v.gain) + '</b></div>' +
+                '<div><span>Amount at maturity</span><b>' + money(d.maturity_value) + '</b></div>' +
+                '<div><span>Yield to maturity (XIRR)</span><b>' + (d.projected_xirr == null ? '-' : nf2.format(d.projected_xirr * 100) + '%') + '</b></div>' +
+                '</div>' +
+                '<details><summary>Projected cash flows (' + d.schedule_total + ')</summary><table class="fi-sched"><tbody>' + rows + '</tbody></table></details>';
+            box.classList.remove('d-none');
+        }).catch(function (e) {
+            if (seq !== previewSeq) return;
+            box.innerHTML = '<div class="fi-preview-title">Estimate</div><div class="fi-preview-note">' + esc(e.status === 422 ? 'Complete the form to see an estimate: ' + e.message : e.message) + '</div>';
+            box.classList.remove('d-none');
+        });
+    }
+
+        /* ---------- list (search only) ---------- */
+    var MIN_Q = 2, listSeq = 0, clientIdx = [], nameByPan = {};
+
+    function showListMsg(msg) {
+        $('fiListBody').innerHTML = '';
+        $('fiListWrap').classList.add('d-none');
+        var m = $('fiMeta'); m.textContent = msg; m.classList.remove('d-none');
+    }
+
+    function renderItems(items) {
+        $('fiListBody').innerHTML = items.map(function (r) {
+            var cn = nameByPan[String(r.pan || '').toUpperCase()];
+            return '<tr><td>' + esc(r.asset_type) + '</td><td>' + esc(r.instrument_name) + '<br><small>' + esc(r.instrument_key) + '</small></td>' +
+                '<td>' + esc(r.issuer) + '</td><td>' + (cn ? esc(cn) + '<br>' : '') + '<small>' + esc(r.pan) + '</small></td>' +
+                '<td class="text-end">' + money(r.purchase_value) + '</td><td class="text-end">' + nf2.format(r.interest_rate) + '</td>' +
+                '<td>' + fmtDate(r.maturity_date) + '</td><td class="text-end">' + (r.status_calc === 'ACTIVE' ? money(r.value) : '-') + '</td>' +
+                '<td>' + esc(r.status_calc === 'ACTIVE' ? 'Active' : (r.status_calc || r.status)) + '</td>' +
+                '<td><button type="button" class="btn" data-fi-edit="' + esc(r.id) + '">Edit</button></td></tr>';
+        }).join('');
+        var m = $('fiMeta');
+        m.textContent = items.length ? items.length + ' found' : 'No matching entries.';
+        m.classList.remove('d-none');
+        $('fiListWrap').classList.toggle('d-none', !items.length);
+    }
+
+    function loadList() {
+        var q = $('fiSearch').value.trim(), seq = ++listSeq;
+        if (q.length < MIN_Q) {
+            showListMsg('Search by client name, PAN, instrument name or issuer name to find saved entries.');
+            return Promise.resolve();
+        }
+        var ql = q.toLowerCase(), pans = [];
+        clientIdx.forEach(function (c) {
+            if (c.name.toLowerCase().indexOf(ql) >= 0 && pans.indexOf(c.pan) < 0) pans.push(c.pan);
+        });
+        var reqs = [request('GET', '/list?q=' + encodeURIComponent(q))]
+            .concat(pans.slice(0, 20).map(function (p) { return request('GET', '/list?q=' + encodeURIComponent(p)); }));
+        return Promise.all(reqs).then(function (results) {
+            if (seq !== listSeq) return;                       // a newer search is running
+            var seen = {}, items = [];
+            results.forEach(function (d) {
+                (d.items || []).forEach(function (r) { if (!seen[r.id]) { seen[r.id] = 1; items.push(r); } });
+            });
+            renderItems(items);
+        }).catch(function (e) { alertMsg(e.message); });
+    }
+
+    function loadPanList() {
+        fetch('/api/user-index', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (d) {
+            var opts = [];
+            clientIdx = []; nameByPan = {};
+            (d.users || []).forEach(function (u) {
+                var nm = u.name || u.login || '';
+                (u.pans || []).forEach(function (p) {
+                    if (!p) return;
+                    var P = String(p).toUpperCase();
+                    opts.push('<option value="' + esc(P) + '">' + esc(nm) + '</option>');
+                    clientIdx.push({ name: nm, pan: P });
+                    if (!nameByPan[P] || (u.pans || []).length === 1) nameByPan[P] = nm;   // prefer the individual's own name
+                });
+            });
+            $('fiPanList').innerHTML = opts.join('');
+        }).catch(function () { /* the PAN can still be typed */ });
+    }
+
+    /* ---------- save / delete ---------- */
+    function save() {
+        clearAlert();
+        var btn = $('fiSaveBtn'), label = btn.textContent;
+        btn.disabled = true; btn.textContent = 'Saving...';
+        var req = editingId ? request('PUT', '/' + editingId, readForm()) : request('POST', '', readForm());
+        req.then(function () {
+            alertMsg(editingId ? 'Entry updated.' : 'Entry saved.', 'success');
+            resetForm(); return loadList();
+        }).catch(function (e) { alertMsg(e.message); })
+          .then(function () { btn.disabled = false; btn.textContent = editingId ? 'Save Changes' : 'Save'; });
+    }
+    function del() {
+        if (!editingId || !confirm('Delete "' + f('instrument_name').value + '"? Its cash flows are deleted too. This cannot be undone.')) return;
+        clearAlert();
+        request('DELETE', '/' + editingId).then(function () { alertMsg('Entry deleted.', 'success'); resetForm(); return loadList(); })
+            .catch(function (e) { alertMsg(e.message); });
+    }
+
+    function init() {
+        if (started) return; started = true;
+        $('fiSearchBtn').addEventListener('click', function () { clearAlert(); loadList(); });
+                var searchTimer = null;
+        $('fiSearch').addEventListener('input', function () {
+            clearTimeout(searchTimer); searchTimer = setTimeout(loadList, 300);
+        });
+        $('fiSearch').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); clearTimeout(searchTimer); clearAlert(); loadList(); }
+        });
+        $('fiNewBtn').addEventListener('click', function () { clearAlert(); resetForm(); $('fiModeLabel').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+        $('fiClearBtn').addEventListener('click', function () { clearAlert(); resetForm(); });
+        $('fiSaveBtn').addEventListener('click', save);
+        $('fiDeleteBtn').addEventListener('click', del);
+        $('fiListBody').addEventListener('click', function (e) {
+            var b = e.target.closest('[data-fi-edit]'); if (!b) return;
+            clearAlert();
+            request('GET', '/' + b.getAttribute('data-fi-edit')).then(function (d) {
+                fillForm(d.item); editingId = d.item.id; setMode(); schedulePreview();
+                $('fiModeLabel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }).catch(function (err) { alertMsg(err.message); });
+        });
+        f('asset_type').addEventListener('change', function () { syncVisibility(); schedulePreview(); });
+        f('interest_type').addEventListener('change', function () { syncVisibility(); schedulePreview(); });
+        f('pan').addEventListener('blur', function () { this.value = this.value.toUpperCase(); });
+        FIELDS.forEach(function (n) { f(n).addEventListener('input', schedulePreview); f(n).addEventListener('change', schedulePreview); });
+        loadPanList(); resetForm();
+    }
+
+    window.fiOpen = function () { init(); loadList(); };
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () { window.fiOpen(); });
+    } else {
+        window.fiOpen();
+    }
+
+    
+})();
 </script>
 
 </body>

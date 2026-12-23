@@ -35,13 +35,14 @@ import os
 import re
 import time
 from collections import Counter, defaultdict
-from datetime import datetime
+from datetime import datetime, date
 from functools import wraps
 from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
 from flask import Blueprint, jsonify, request, send_file
+from scripts.fixed_income_routes import fixed_income_for_pans
 
 try:
     from scripts.portfolio_analytics import run_fifo, _classify
@@ -1553,19 +1554,32 @@ def client360():
     if not pans or len(pans) > 12 or not all(_PAN_RE.match(p) for p in pans):
         return jsonify({"error": "Provide 1 to 12 valid PANs"}), 400
     try:
-        return jsonify(_client360_payload(pans))
+        payload = _client360_payload(pans)
     except Exception:
         log.exception("client360 failed")
         return jsonify({"error": "Could not build the client view"}), 500
 
+    try:
+        fixed = fixed_income_for_pans(pans)
+    except Exception:
+        log.exception("client360 fixed income failed")
+        fixed = []
 
-# ---------------------------------------------------------------- Switch planner
-_WORD_NUM = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
-             "nine": 9, "ten": 10, "twelve": 12}
-_DUR_KEYED = re.compile(r"(?:within|before|upto|up to|less than|under|<|for|in)\s*(?:the\s*)?(?:first\s*)?"
-                        r"(\d+(?:\.\d+)?)\s*(days?|months?|years?|yrs?)")
-_DUR_ANY = re.compile(r"(\d+(?:\.\d+)?)\s*(days?|months?|years?|yrs?)")
+    payload["fixed_income"] = fixed
+    payload["empty"] = bool(payload.get("empty", True)) and not fixed
 
+    if fixed and not payload.get("holdings"):          # FD/bond-only client: give the page the keys it reads
+        for k, v in {
+            "holdings": [], "funds": {}, "txns": [], "flows": [], "sips": [], "tax": [],
+            "realized_fy": [], "timeline": [], "timeline_diag": {}, "broker_col": False,
+            "as_of": date.today().isoformat(),
+            "kpi": {"value": 0, "invested": 0, "gain": 0, "ret": None, "xirr": None, "xirr_all": None,
+                    "funds": 0, "unpriced": 0},
+            "dates": {"first": None, "last": None, "last_buy": None},
+        }.items():
+            payload.setdefault(k, v)
+
+    return jsonify(payload)
 
 def _to_days(n, unit):
     unit = unit.lower()
@@ -1575,6 +1589,24 @@ def _to_days(n, unit):
         return float(n) * 30.4375
     return float(n) * 365.25
 
+_WORD_NUM = {
+    "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
+    "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+    "eleven": 11, "twelve": 12, "fifteen": 15, "eighteen": 18,
+    "twenty": 20, "thirty": 30, "forty-five": 45, "ninety": 90,
+}
+
+_DUR_UNIT = r"(day|days|week|weeks|month|months|year|years|yr|yrs)"
+
+# Number + unit after a keyword, e.g. "within 1 year", "before 90 days", "up to 6 months"
+_DUR_KEYED = re.compile(
+    r"(?:within|before|upto|up\s+to|less\s+than|prior\s+to|for|from\s+the\s+date\s+of\s+allotment\s+(?:upto|up\s+to))\s*"
+    r"(\d+(?:\.\d+)?)\s*[- ]?\s*" + _DUR_UNIT + r"\b",
+    re.I,
+)
+
+# Fallback: any number + unit, e.g. "365 days", "1 year"
+_DUR_ANY = re.compile(r"(\d+(?:\.\d+)?)\s*[- ]?\s*" + _DUR_UNIT + r"\b", re.I)
 
 def _parse_exit_load(text):
     """Best-effort reading of free-text exit load into [[days, pct], ...]: pct applies when held fewer than `days`."""

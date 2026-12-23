@@ -32,6 +32,7 @@ from scripts.manual_rtaData_pipeline import manual_rta_bp
 from scripts.client_admin import client_admin_bp
 from scripts.decision_engine import decision_bp
 from blueprints.insights import insights_bp
+from scripts.fixed_income_routes import fi_bp
 import uuid
 import threading
 import supabase
@@ -164,6 +165,7 @@ def create_app():
     app.register_blueprint(insights_bp)
     app.register_blueprint(client_admin_bp)
     app.register_blueprint(decision_bp)
+    app.register_blueprint(fi_bp)
     app.secret_key = os.getenv("FLASK_SECRET_KEY", "dev-only-fallback")
     app.config["VALUATION_DATE"] = date.today() - timedelta(days=1)
 
@@ -283,6 +285,105 @@ def create_app():
 
         except Exception as e:
             print("TRANSACTION VIEW ERROR", flush=True)
+            print(traceback.format_exc(), flush=True)
+            return jsonify({"error": str(e)}), 500
+
+    @app.route("/api/fund-detail")
+    def fund_detail():
+        try:
+            from datetime import date, datetime
+            pan = request.args.get("pan", "").strip().upper()
+            isin = request.args.get("isin", "").strip()
+            if not pan or not isin:
+                return jsonify({"error": "Missing pan or isin"}), 400
+
+            def days(a, b):
+                return (datetime.strptime(b, "%Y-%m-%d") - datetime.strptime(a, "%Y-%m-%d")).days
+
+            if isin.startswith("FI:"):
+                from scripts import fixed_income as fi
+                inst = (supabase.table("fixed_income_instruments").select("*")
+                        .eq("pan", pan).eq("instrument_key", isin[3:]).execute().data or [])
+                if not inst:
+                    return jsonify({"open": [], "sold": [], "txns": []})
+                inst = inst[0]
+                if inst.get("purchase_value") is None:
+                    inst["purchase_value"] = float(inst["units"]) * float(inst["purchase_price"])
+                flows = (supabase.table("fixed_income_cashflows").select("*")
+                         .eq("instrument_id", inst["id"]).order("flow_date").execute().data or [])
+                v = fi.valuation(inst, flows, date.today())
+                today = date.today().isoformat()
+                open_lots = []
+                if v["status"] == "ACTIVE" and v["units_held"] > 0:
+                    cost = v["cost"]
+                    open_lots.append({
+                        "folio": inst["instrument_key"], "buy_date": str(inst["purchase_date"])[:10],
+                        "units": v["units_held"], "buy_nav": cost / v["units_held"], "cost": cost,
+                        "value": v["value"], "gain": v["gain"],
+                        "ret": (v["value"] / cost - 1) * 100 if cost else None,
+                        "days": days(str(inst["purchase_date"])[:10], today)})
+                txns = [{"date": str(c["flow_date"])[:10], "folio": inst["instrument_key"],
+                         "type": c["flow_type"], "units": c.get("units"), "price": None,
+                         "amount": c["amount"]} for c in flows]
+                return jsonify({"open": open_lots, "sold": [], "txns": txns})
+
+            rows = (supabase.table("rta_transactions").select("*")
+                    .eq("pan", pan).eq("isin", isin).execute().data or [])
+            nav_rows = (supabase.table("amfi_nav").select("nav, nav_date").eq("isin", isin)
+                        .order("nav_date", desc=True).limit(1).execute().data or [])
+            nav = float(nav_rows[0]["nav"]) if nav_rows else None
+            nav_date = nav_rows[0]["nav_date"] if nav_rows else None
+
+            rows.sort(key=lambda r: (str(r.get("traddate"))[:10], str(r.get("txn_id", ""))))
+            books, sold, txns = {}, [], []
+            for r in rows:
+                code = str(r.get("txn_code") or "").strip().upper()
+                if code not in ("P", "R"):
+                    continue
+                units = abs(float(r.get("units") or 0))
+                amount = abs(float(r.get("amount") or 0))
+                price = float(r.get("purprice") or 0) or (amount / units if units else 0)
+                d = str(r["traddate"])[:10]
+                folio = r.get("folio_no")
+                txns.append({"date": d, "folio": folio, "type": "Purchase" if code == "P" else "Redemption",
+                             "units": units, "price": price, "amount": amount})
+                if code == "P":
+                    books.setdefault(folio, []).append({"date": d, "price": price, "left": units})
+                else:
+                    need = units
+                    for lot in books.get(folio, []):
+                        if need <= 1e-9:
+                            break
+                        take = min(lot["left"], need)
+                        if take <= 1e-9:
+                            continue
+                        lot["left"] -= take
+                        need -= take
+                        cost, proceeds = take * lot["price"], take * price
+                        sold.append({"folio": folio, "buy_date": lot["date"], "sell_date": d, "units": take,
+                                     "buy_nav": lot["price"], "sell_nav": price, "cost": cost,
+                                     "proceeds": proceeds, "gain": proceeds - cost,
+                                     "days": days(lot["date"], d)})
+
+            today = date.today().isoformat()
+            open_lots = []
+            for folio, lots in books.items():
+                for lot in lots:
+                    if lot["left"] <= 1e-6:
+                        continue
+                    cost = lot["left"] * lot["price"]
+                    value = lot["left"] * nav if nav is not None else None
+                    open_lots.append({"folio": folio, "buy_date": lot["date"], "units": lot["left"],
+                                      "buy_nav": lot["price"], "cost": cost, "value": value,
+                                      "gain": (value - cost) if value is not None else None,
+                                      "ret": ((value / cost - 1) * 100) if (value is not None and cost) else None,
+                                      "days": days(lot["date"], today)})
+            open_lots.sort(key=lambda x: x["buy_date"])
+            sold.sort(key=lambda x: x["sell_date"], reverse=True)
+            txns.sort(key=lambda x: x["date"], reverse=True)
+            return jsonify({"open": open_lots, "sold": sold, "txns": txns, "nav": nav, "nav_date": nav_date})
+        except Exception as e:
+            print("FUND DETAIL ERROR", flush=True)
             print(traceback.format_exc(), flush=True)
             return jsonify({"error": str(e)}), 500
 

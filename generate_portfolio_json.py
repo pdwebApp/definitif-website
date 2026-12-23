@@ -4,6 +4,7 @@ import os
 import sys
 import traceback
 from datetime import date, timedelta
+from fi_integration import inject_fixed_income
 
 # =====================================================
 # PATHS
@@ -40,6 +41,10 @@ from user_config_loader import load_user_configs
 
 VALUATION_DATE = date.today() - timedelta(days=1)
 
+ONLY_PAN = os.getenv("ONLY_PAN")
+if ONLY_PAN:
+    OUTPUT_DIR = os.path.join(BASE_DIR, "output", "test_users")   # keeps real output untouched
+
 # =====================================================
 # MAIN
 # =====================================================
@@ -69,6 +74,13 @@ def main():
 
         print("\nLoading dashboard users...")
         user_configs = load_user_configs()
+
+        if ONLY_PAN:
+            wanted = {p.strip().upper() for p in ONLY_PAN.split(",")}
+            user_configs = [c for c in user_configs
+                            if wanted & {str(p).strip().upper() for p in (c.get("pans") or [])}]
+            print(f"TEST MODE: limited to PAN(s) {sorted(wanted)} -> {len(user_configs)} login(s)")
+
         print(f"Users loaded: {len(user_configs)}")
 
         print("\nPreparing effective NAV dataset...")
@@ -84,6 +96,11 @@ def main():
         )
         print("Portfolio analytics completed.")
 
+        print("Portfolio analytics completed.")
+
+        print("\nAdding fixed income holdings...")
+        results = inject_fixed_income(results, VALUATION_DATE)
+
         os.makedirs(OUTPUT_DIR, exist_ok=True)
 
         print("\nGenerating JSON files...")
@@ -98,12 +115,15 @@ def main():
 
         failed_users = portal_result.get("failed_users", [])
 
-        print("\nUploading Summary to Supabase...")
-        from admin_sync import sync_admin_portal
-        sync_admin_portal(
-            portal_result["admin_clients"],
-            portal_result["dashboard_summary"]
-        )
+        if ONLY_PAN:
+            print("\nTEST MODE: skipping admin portal sync.")
+        else:
+            print("\nUploading Summary to Supabase...")
+            from admin_sync import sync_admin_portal
+            sync_admin_portal(
+                portal_result["admin_clients"],
+                portal_result["dashboard_summary"]
+            )
 
         print("\n" + "=" * 60)
         print("JSON GENERATION COMPLETED SUCCESSFULLY")

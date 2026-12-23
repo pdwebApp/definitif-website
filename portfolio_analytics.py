@@ -775,6 +775,11 @@ def compute_xirr_existing(holdings_subset, val_ts):
         if cost > 0:
             cfs.append((dt, -cost))
 
+        # interest already received on payout FDs/bonds
+        p = r.get("fi_payouts")
+        if isinstance(p, list):
+            cfs.extend(p)
+
     # terminal value
     total_current = holdings_subset["current_value"].sum()
     if total_current > 0:
